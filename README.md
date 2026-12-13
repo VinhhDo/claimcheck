@@ -29,19 +29,28 @@ The evaluation compares three setups on 80 frozen synthetic test claims: a
 single-prompt baseline, the pipeline with the full rulebook, and the pipeline
 with RAG.
 
+Stretch design: a Google ADK multitool agent for coverage judgment is sketched
+in [docs/adk-overview.md](docs/adk-overview.md), with stub modules under
+`claimcheck/adk/`. The agent would call tools such as RAG policy lookup and
+invoice-amount comparison; Python still validates evidence and sets the final
+label. `google-adk` is not installed by default.
+
 ## Repository layout
 
 ```
 claimcheck/
   schemas.py        shared data contract (all roles)
   io.py             read and write claims and answers
-  pipeline.py       connects the four stages
+  pipeline.py       connects the four stages (ADK stage-3 hooks stubbed)
+  adk/              stretch: Google ADK agent + tool stubs
   datagen/          step 01: claim generator and right answers      (Role 1)
   evaluation/       step 02: metrics (Role 1); attack pairs (Role 3); blind-audit file (Role 4)
   llm/              steps 03-04: client, cache, extraction, RAG, judge, baseline  (Role 2)
   checks/           step 05: parsers, quote checks, rule checks, decision policy  (Role 3)
 app/
   streamlit_app.py  step 08: the demo app                           (Role 4)
+docs/
+  adk-overview.md   stretch: Google ADK multitool agent sketch
 scripts/            command-line entry points
 data/
   sample_claim/     one hand-written example claim
