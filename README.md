@@ -54,7 +54,9 @@ docs/
 scripts/            command-line entry points
 data/
   sample_claim/     one hand-written example claim
-  rulebook/         synthetic rulebook, 50-60 clauses               (Role 3)
+  rulebook/         synthetic rulebook text (gold_2026.txt)         (Role 3)
+  chroma/           rebuilt Chroma index (gitignored)
+
   claims/dev/       40 dev claims + answers.jsonl                   (Role 1)
   claims/test/      80 test claims, kept out of git until the freeze (Role 1)
   attacks/          injection-attack variants                       (Role 3)
@@ -91,6 +93,7 @@ Run everything from the repository root.
 
 ```
 python -m pytest
+python -m scripts.build_rulebook_index
 python -m scripts.generate_claims --split dev
 python -m scripts.run_configs --split dev
 python -m scripts.compute_metrics --split dev

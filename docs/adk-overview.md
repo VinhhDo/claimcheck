@@ -177,10 +177,22 @@ stage 2 would already emit `INVOICE_FORM_MISMATCH`. Even if the MRI judgment
 had a perfect citation, decision policy would still set `NEEDS_REVIEW`. A
 valid coverage citation never clears a failed amount check.
 
-## Out of scope for this stub
+## Rulebook RAG
 
-- Adding `google-adk` to `requirements.txt`
-- Real Chroma retrieval or fully implemented tool bodies
-- Changing evaluation configs beyond documenting that `rag` and
-  `full_rulebook` share the same tool interface
+Synthetic clauses live in [`data/rulebook/gold_2026.txt`](../data/rulebook/gold_2026.txt).
+Parse with [`claimcheck/llm/rulebook.py`](../claimcheck/llm/rulebook.py), index with
+[`claimcheck/llm/chroma_store.py`](../claimcheck/llm/chroma_store.py), retrieve with
+[`claimcheck/llm/rag.py`](../claimcheck/llm/rag.py). Rebuild the on-disk index:
+
+```
+python -m scripts.build_rulebook_index
+```
+
+`get_policy_context` already calls this RAG (or returns all clauses in
+`full_rulebook` mode). `compare_invoice_amounts` is still a stub.
+
+## Still out of scope / unfinished
+
+- Fully running the ADK agent loop end-to-end in `pipeline.py`
+- Implementing `compare_invoice_amounts`
 - Letting the agent set `ClaimResult.label`

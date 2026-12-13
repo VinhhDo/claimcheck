@@ -1,8 +1,8 @@
-"""Google ADK multitool stubs for coverage judgment (stretch).
+"""Google ADK multitool surface for coverage judgment (stretch).
 
-See docs/adk-overview.md. These modules define the agent/tool surface without
-depending on google-adk at import time. Implementations raise
-NotImplementedError until the stretch path is wired.
+See docs/adk-overview.md. ``get_policy_context`` is wired to the rulebook RAG;
+``compare_invoice_amounts`` and full agent runs still need implementation.
+``build_coverage_agent`` imports google-adk only when called.
 """
 
 from claimcheck.adk.agent import AGENT_INSTRUCTION, build_coverage_agent

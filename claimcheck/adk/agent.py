@@ -24,14 +24,13 @@ AGENT_INSTRUCTION = (
 def build_coverage_agent(model: str) -> Any:
     """Build the Google ADK Agent with the two ClaimCheck tools.
 
-    Requires ``google-adk``. Not installed by default; this is a stretch path.
+    Requires ``google-adk`` (listed in requirements.txt).
     """
     try:
         from google.adk.agents import Agent
-    except ImportError as exc:  # pragma: no cover - optional dependency
+    except ImportError as exc:  # pragma: no cover
         raise ImportError(
-            "google-adk is not installed. Install it only when wiring the "
-            "stretch ADK path; see docs/adk-overview.md."
+            "google-adk is not installed. Run: pip install -r requirements.txt"
         ) from exc
 
     return Agent(

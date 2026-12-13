@@ -6,7 +6,6 @@ from claimcheck.adk import (
     AGENT_INSTRUCTION,
     build_coverage_agent,
     compare_invoice_amounts,
-    get_policy_context,
 )
 from claimcheck.adk.state import (
     STATE_CLAIM_ID,
@@ -60,16 +59,19 @@ def _empty_extracted(claim_id: str = "dev_0001") -> ExtractedClaim:
     )
 
 
-def test_tools_are_stubs():
-    with pytest.raises(NotImplementedError):
-        get_policy_context(2, {STATE_CLAIM_ID: "dev_0001"})
+def test_compare_invoice_amounts_still_stub():
     with pytest.raises(NotImplementedError):
         compare_invoice_amounts({STATE_CLAIM_ID: "dev_0001"})
 
 
-def test_build_coverage_agent_requires_adk():
-    with pytest.raises(ImportError, match="google-adk"):
-        build_coverage_agent("unused-model")
+def test_build_coverage_agent_imports_or_explains():
+    """google-adk may or may not be installed in the local env."""
+    try:
+        agent = build_coverage_agent("unused-model")
+    except ImportError as exc:
+        assert "google-adk" in str(exc)
+    else:
+        assert agent is not None
 
 
 def test_agent_instruction_forbids_setting_label():

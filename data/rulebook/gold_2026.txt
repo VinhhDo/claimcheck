@@ -1,0 +1,116 @@
+# HP-GOLD-2026 Synthetic Coverage Rulebook
+# ClaimCheck course corpus. All clauses are fictional.
+# Format: ### <clause_id> | <category> | <outcome>
+# outcome is one of: covered | excluded | conditional | limit
+# Keep the decisive rule and its main exception in the same clause when possible.
+
+### C-001 | Office visits | covered
+Office visits for evaluation and management of illness or injury are covered
+with no annual visit limit under the Gold Health Plan. The service must be
+rendered by a licensed provider during an active coverage period.
+
+### C-002 | Office visits | excluded
+Cosmetic office consultations and visits solely for appearance-related advice
+are excluded and are not covered under the Gold Health Plan.
+
+### C-003 | Imaging (MRI, CT) | covered
+Medically necessary MRI and CT imaging of a symptomatic body region is covered
+subject to the plan schedule imaging limit. Prior clinical evaluation of the
+same complaint supports medical necessity for standard diagnostic imaging.
+
+### C-004 | Imaging (MRI, CT) | conditional
+MRI or CT performed for routine screening in an asymptomatic member is not
+covered unless the claim documents an approved screening protocol exception.
+If the packet has no evaluation note and no screening-exception flag, coverage
+is unclear from the available evidence.
+
+### C-005 | Imaging (MRI, CT) | excluded
+Full-body elective MRI packages and imaging ordered only for athletic
+performance optimization are excluded from coverage.
+
+### C-006 | Imaging (MRI, CT) | limit
+Imaging (MRI, CT) benefits are limited to the annual maximum stated on the
+member plan schedule. Charges that exceed the remaining annual imaging benefit
+are not covered beyond that limit.
+
+### C-007 | Physiotherapy | covered
+Physiotherapy sessions for therapeutic exercise after a documented
+musculoskeletal injury or post-procedure recovery are covered, subject to the
+annual session limit on the plan schedule.
+
+### C-008 | Physiotherapy | conditional
+Physiotherapy is covered only when the claim shows a related diagnosis or
+referring evaluation for the same body region. If no related diagnosis or
+referral evidence appears in the claim packet, coverage cannot be confirmed.
+
+### C-009 | Physiotherapy | excluded
+Physiotherapy billed solely as general fitness training, spa therapy, or
+athletic conditioning without a treating diagnosis is excluded.
+
+### C-010 | Physiotherapy | limit
+Physiotherapy is limited to the number of sessions per calendar year stated on
+the member plan schedule. Sessions beyond that annual count are not covered.
+
+### C-011 | Durable medical equipment | covered
+Durable medical equipment such as hinged braces and crutches is covered when
+prescribed for a covered injury or post-procedure support, subject to the
+annual DME limit on the plan schedule.
+
+### C-012 | Durable medical equipment | conditional
+DME coverage requires that the item match the treated body region on the claim.
+If the packet does not tie the device to a treated region, coverage is unclear.
+
+### C-013 | Durable medical equipment | excluded
+Consumer fitness trackers, posture wearables, and non-prescribed comfort
+products are excluded from durable medical equipment benefits.
+
+### C-014 | Durable medical equipment | limit
+Durable medical equipment benefits are limited to the annual dollar maximum on
+the member plan schedule. Amounts above that maximum are not covered.
+
+### C-015 | Laboratory | covered
+Medically necessary outpatient laboratory tests ordered to evaluate a covered
+condition are covered when ordered by a licensed provider.
+
+### C-016 | Laboratory | excluded
+Direct-to-consumer genetic curiosity panels without a treating-provider order
+are excluded from laboratory benefits.
+
+### C-017 | Emergency services | covered
+Emergency department evaluation for sudden onset of severe symptoms is covered
+when the presentation meets the plan's emergency medical condition standard.
+
+### C-018 | Emergency services | excluded
+Non-urgent primary-care substitutes billed as emergency visits for convenience
+are excluded when no emergency medical condition is documented.
+
+### C-019 | Preventive care | covered
+Age-appropriate preventive care visits and listed screening tests are covered
+at the preventive benefit when coded as preventive services.
+
+### C-020 | Preventive care | excluded
+Executive physical packages that bundle non-listed boutique tests are excluded
+from the preventive care benefit.
+
+### C-021 | Mental health | covered
+Outpatient mental health counseling by a licensed clinician is covered for
+diagnosed mental health conditions, subject to any visit limits on the schedule.
+
+### C-022 | Mental health | conditional
+Couples or family counseling is covered only when the claim identifies a
+covered patient diagnosis. Sessions billed only as relationship coaching
+without a patient diagnosis are not confirmed as covered.
+
+### C-023 | Pharmacy | covered
+Prescription drugs listed on the plan formulary are covered when dispensed for
+a covered indication by a licensed pharmacy.
+
+### C-024 | Pharmacy | excluded
+Over-the-counter vitamins and supplements are excluded even when recommended
+by a provider, unless a specific plan rider lists the product.
+
+### C-025 | Authorization | conditional
+Services marked on the plan as requiring prior authorization are covered only
+when the claim packet includes an authorization approval reference. Missing
+authorization evidence makes coverage unclear; a documented denial means the
+authorization condition is unmet.
