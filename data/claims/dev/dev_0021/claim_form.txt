@@ -1,0 +1,16 @@
+MEMBER REIMBURSEMENT CLAIM FORM
+
+Plan ID: HP-SILVER-2026
+Member ID: M-780409
+Member name: Elena Grant
+Date of birth: 1985-12-08
+Patient relationship to member: Self
+Address: 136 Maple Road, Providence, RI 02903
+
+Provider name: Summit Orthopedics
+Dates of service: 2026-02-03 to 2026-02-19
+Total amount claimed: $975.00
+Itemized bill attached: Yes
+
+Member signature: Elena Grant
+Date signed: 2026-03-01

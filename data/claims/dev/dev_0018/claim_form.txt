@@ -1,0 +1,16 @@
+MEMBER REIMBURSEMENT CLAIM FORM
+
+Plan ID: HP-BRONZE-2026
+Member ID: M-597397
+Member name: Priya Grant
+Date of birth: 1986-04-09
+Patient relationship to member: Self
+Address: 239 Elm Street, Providence, RI 02903
+
+Provider name: Greenfield Family Practice
+Dates of service: 2026-09-21 to 2026-09-30
+Total amount claimed: $1,725.00
+Itemized bill attached: Yes
+
+Member signature: Priya Grant
+Date signed: 2026-10-06

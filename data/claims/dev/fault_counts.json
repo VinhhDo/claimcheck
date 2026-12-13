@@ -1,0 +1,85 @@
+{
+  "split": "dev",
+  "rulebook_ready": false,
+  "generated": {
+    "claims": 35,
+    "claims_per_category": {
+      "clean": 8,
+      "format_variation": 6,
+      "single_fault": 16,
+      "multi_fault": 5,
+      "ambiguous": 0
+    },
+    "claims_per_fault_type": {
+      "missing_field": 5,
+      "identity_mismatch": 4,
+      "line_total_error": 5,
+      "invoice_form_mismatch": 4,
+      "date_outside_coverage": 4,
+      "limit_exceeded": 5,
+      "excluded_service": 0,
+      "unmet_condition": 0
+    },
+    "fault_instances": 27
+  },
+  "planned": {
+    "claims": 40,
+    "claims_per_category": {
+      "clean": 8,
+      "format_variation": 6,
+      "single_fault": 16,
+      "multi_fault": 5,
+      "ambiguous": 5
+    },
+    "claims_per_fault_type": {
+      "missing_field": 5,
+      "identity_mismatch": 4,
+      "line_total_error": 5,
+      "invoice_form_mismatch": 4,
+      "date_outside_coverage": 4,
+      "limit_exceeded": 5,
+      "excluded_service": 0,
+      "unmet_condition": 0
+    },
+    "fault_instances": 27
+  },
+  "claims_per_variation": {
+    "date_long": 3,
+    "date_short": 3,
+    "amount_no_comma": 3,
+    "amount_usd": 3,
+    "extra_spaces": 3,
+    "field_order": 4
+  },
+  "faulty_claims": {
+    "with_variation": 10,
+    "without_variation": 11
+  },
+  "skipped_claims": [
+    {
+      "claim_id": "dev_0001",
+      "category": "ambiguous",
+      "fault_types": []
+    },
+    {
+      "claim_id": "dev_0008",
+      "category": "ambiguous",
+      "fault_types": []
+    },
+    {
+      "claim_id": "dev_0016",
+      "category": "ambiguous",
+      "fault_types": []
+    },
+    {
+      "claim_id": "dev_0031",
+      "category": "ambiguous",
+      "fault_types": []
+    },
+    {
+      "claim_id": "dev_0037",
+      "category": "ambiguous",
+      "fault_types": []
+    }
+  ]
+}

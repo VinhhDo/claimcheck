@@ -1,0 +1,16 @@
+MEMBER REIMBURSEMENT CLAIM FORM
+
+Plan ID: HP-SILVER-2026
+Member ID: M-563747
+Member name: Maria Ivanova
+Date of birth: 1985-01-08
+Patient relationship to member: Self
+Address: 5 Cedar Lane, Worcester, MA 01608
+
+Provider name: Summit Orthopedics
+Dates of service: 2026-08-26 to 2026-09-14
+Total amount claimed: $2,370.00
+Itemized bill attached: Yes
+
+Member signature: Maria Ivanova
+Date signed: 2026-09-16

@@ -1,0 +1,15 @@
+SUMMIT ORTHOPEDICS
+Itemized Statement
+
+Invoice number: SO-2026-7550
+Patient: James Rossi
+Date of birth: 10/17/1965
+
+Line  Date        Service                                        Amount
+1     2026-06-30  Physiotherapy session, therapeutic exercise    110.00 USD
+2     2026-07-06  CT scan of chest, without contrast             445.00 USD
+3     2026-07-07  Office visit, evaluation of right knee pain    220.00 USD
+
+Total charges: 775.00 USD
+Paid by patient: 775.00 USD
+Balance due: 0.00 USD

@@ -1,0 +1,16 @@
+MEMBER REIMBURSEMENT CLAIM FORM
+
+Member name: Robert Hughes
+Member ID: M-375570
+Plan ID: HP-SILVER-2026
+Date of birth: 1952-07-07
+Patient relationship to member: Self
+Address: 55 Pine Street, Worcester, MA 01608
+
+Provider name: Bayview Medical Associates
+Total amount claimed: $555.00
+Dates of service: 2026-08-11 to 2026-08-29
+Itemized bill attached: Yes
+
+Member signature: Robert Hughes
+Date signed: 2026-09-02

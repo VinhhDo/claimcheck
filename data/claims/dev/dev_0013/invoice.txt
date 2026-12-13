@@ -1,0 +1,15 @@
+GREENFIELD FAMILY PRACTICE
+Itemized Statement
+
+Invoice number: GFP-2026-4434
+Patient: Grace Ivanova
+Date of birth: 09/01/2002
+
+Line  Date        Service                                        Amount
+1     2026-02-26  Physiotherapy session, therapeutic exercise    $105.00
+2     2026-03-05  Office visit, evaluation of right knee pain    $200.00
+3     2026-03-06  Office visit, evaluation of right knee pain    $160.00
+
+Total charges: $465.00
+Paid by patient: $465.00
+Balance due: $0.00

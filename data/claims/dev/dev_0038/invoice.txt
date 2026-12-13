@@ -1,0 +1,15 @@
+RIVERSIDE MEDICAL GROUP
+Itemized Statement
+
+Invoice number: RMG-2026-2345
+Patient: Aisha Ahmed
+Date of birth: 10/19/1961
+
+Line  Date        Service                                        Amount
+1     2026-08-31  MRI of right knee, without contrast            $765.00
+2     2026-09-01  MRI of lumbar spine, without contrast          $925.00
+3     2026-09-13  Hinged knee brace                              $180.00
+
+Total charges: $1,870.00
+Paid by patient: $1,870.00
+Balance due: $0.00

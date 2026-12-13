@@ -1,0 +1,16 @@
+HARBOR VIEW PHYSICIANS
+Itemized Statement
+
+Invoice number: HVP-2026-7404
+Patient: Hannah Moreau
+Date of birth: 09/25/1955
+
+Line  Date        Service                                        Amount
+1     2026-02-10  Physiotherapy session, manual therapy          $110.00
+2     2026-02-10  MRI of right knee, without contrast            $630.00
+3     2026-02-18  Office visit, evaluation of right knee pain    $150.00
+4     2026-02-28  MRI of right knee, without contrast            $895.00
+
+Total charges: $1,785.00
+Paid by patient: $1,785.00
+Balance due: $0.00

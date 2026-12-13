@@ -1,0 +1,15 @@
+BAYVIEW MEDICAL ASSOCIATES
+Itemized Statement
+
+Invoice number: BMA-2026-5358
+Patient: Brian Hughes
+Date of birth: 04/18/1983
+
+Line  Date        Service                                        Amount
+1     2026-08-25  Hinged knee brace                              $125.00
+2     2026-09-04  MRI of right knee, without contrast            $620.00
+3     2026-09-11  Office visit, follow-up                        $140.00
+
+Total charges: $885.00
+Paid by patient: $885.00
+Balance due: $0.00

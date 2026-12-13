@@ -1,0 +1,18 @@
+LAKESIDE CLINIC
+Itemized Statement
+
+Invoice number: LC-2026-3778
+Patient: Priya Larsen
+Date of birth: 10/19/1996
+
+Line  Date        Service                                        Amount
+1     2026-07-22  Hinged knee brace                              $125.00
+2     2026-07-23  Office visit, evaluation of lower back pain    $190.00
+3     2026-07-23  MRI of right knee, without contrast            $820.00
+4     2026-07-27  MRI of lumbar spine, without contrast          $815.00
+5     2026-08-02  Physiotherapy session, manual therapy          $140.00
+6     2026-08-07  Pair of forearm crutches                       $75.00
+
+Total charges: $2,165.00
+Paid by patient: $2,165.00
+Balance due: $0.00

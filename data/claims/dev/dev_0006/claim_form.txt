@@ -1,0 +1,16 @@
+MEMBER REIMBURSEMENT CLAIM FORM
+
+Plan ID: HP-GOLD-2026
+Member ID: M-602422
+Member name: James Rossi
+Date of birth: October 17, 1965
+Patient relationship to member: Self
+Address: 35 Cedar Lane, Worcester, MA 01608
+
+Provider name: Summit Orthopedics
+Dates of service: June 30, 2026 to July 7, 2026
+Total amount claimed: 775.00 USD
+Itemized bill attached: Yes
+
+Member signature: James Rossi
+Date signed: July 10, 2026

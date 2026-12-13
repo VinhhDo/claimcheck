@@ -1,0 +1,18 @@
+HILLCREST CARE CLINIC
+Itemized Statement
+
+Invoice number: HCC-2026-9220
+Patient: Brian Ahmed
+Date of birth: 02/26/1963
+
+Line  Date        Service                                        Amount
+1     2026-09-18  Physiotherapy session, therapeutic exercise    $130.00
+2     2026-09-30  Office visit, follow-up                        $145.00
+3     2026-10-01  MRI of lumbar spine, without contrast          $950.00
+4     2026-10-04  Pair of forearm crutches                       $105.00
+5     2026-10-04  Pair of forearm crutches                       $60.00
+6     2026-10-05  Office visit, evaluation of right knee pain    $215.00
+
+Total charges: $1605.00
+Paid by patient: $1605.00
+Balance due: $0.00

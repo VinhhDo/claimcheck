@@ -1,0 +1,18 @@
+NORTHGATE HEALTH CENTER
+Itemized Statement
+
+Invoice number: NHC-2026-4527
+Patient: Mei Foster
+Date of birth: 01/13/1983
+
+Line  Date        Service                                        Amount
+1     2026-10-01  MRI of lumbar spine, without contrast          $760.00
+2     2026-10-02  Office visit, follow-up                        $90.00
+3     2026-10-03  Hinged knee brace                              $165.00
+4     2026-10-10  Physiotherapy session, manual therapy          $100.00
+5     2026-10-13  Hinged knee brace                              $115.00
+6     2026-10-18  Office visit, evaluation of right knee pain    $190.00
+
+Total charges: $1,320.00
+Paid by patient: $1,320.00
+Balance due: $0.00

@@ -1,0 +1,16 @@
+MEMBER REIMBURSEMENT CLAIM FORM
+
+Member name: Michael Nguyen
+Member ID: M-445747
+Plan ID: HP-BRONZE-2026
+Date of birth: 1993-01-19
+Patient relationship to member: Self
+Address: 238 Cedar Lane, Providence, RI 02903
+
+Provider name: Bayview Medical Associates
+Total amount claimed: 460.00 USD
+Dates of service: 2026-04-15 to 2026-04-26
+Itemized bill attached: Yes
+
+Member signature: Michael Nguyen
+Date signed: 2026-05-06

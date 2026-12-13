@@ -1,0 +1,16 @@
+BAYVIEW MEDICAL ASSOCIATES
+Itemized Statement
+
+Invoice number: BMA-2026-2145
+Patient: Robert Hughes
+Date of birth: 07/07/1952
+
+Line  Date        Service                                        Amount
+1     2026-08-11  Office visit, follow-up                        $110.00
+2     2026-08-12  Pair of forearm crutches                       $110.00
+3     2026-08-13  Pair of forearm crutches                       $100.00
+4     2026-08-29  Physiotherapy session, manual therapy          $115.00
+
+Total charges: $555.00
+Paid by patient: $555.00
+Balance due: $0.00

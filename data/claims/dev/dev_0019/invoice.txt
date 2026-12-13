@@ -1,0 +1,15 @@
+GREENFIELD FAMILY PRACTICE
+Itemized Statement
+
+Invoice number: GFP-2026-7904
+Patient: Aisha Grant
+Date of birth: 04/16/1975
+
+Line  Date        Service                                        Amount
+1     2025-12-30  Physiotherapy session, manual therapy          $135.00
+2     2026-01-04  CT scan of chest, without contrast             $695.00
+3     2026-01-12  Office visit, evaluation of right knee pain    $190.00
+
+Total charges: $1,020.00
+Paid by patient: $1,020.00
+Balance due: $0.00

@@ -1,0 +1,15 @@
+GREENFIELD FAMILY PRACTICE
+Itemized Statement
+
+Invoice number: GFP-2026-8243
+Patient: Aisha Reyes
+Date of birth: 07/11/1956
+
+Line  Date        Service                                        Amount
+1     2026-10-02  Hinged knee brace                              $180.00
+2     2026-10-02  Hinged knee brace                              $180.00
+3     2026-10-19  Hinged knee brace                              $180.00
+
+Total charges: $540.00
+Paid by patient: $540.00
+Balance due: $0.00

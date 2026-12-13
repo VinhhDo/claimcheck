@@ -1,0 +1,16 @@
+SUMMIT ORTHOPEDICS
+Itemized Statement
+
+Invoice number: SO-2026-7652
+Patient: David Silva
+Date of birth: 08/28/1966
+
+Line  Date        Service                                        Amount
+1     2026-04-10  MRI of lumbar spine, without contrast          $1,065.00
+2     2026-04-14  Hinged knee brace                              $110.00
+3     2026-04-19  Physiotherapy session, therapeutic exercise    $140.00
+4     2026-04-27  Hinged knee brace                              $110.00
+
+Total charges: $1,455.00
+Paid by patient: $1,455.00
+Balance due: $0.00

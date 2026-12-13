@@ -1,0 +1,16 @@
+MEMBER REIMBURSEMENT CLAIM FORM
+
+Plan ID: HP-GOLD-2026
+Member ID: M-293493
+Member name: David Moreau
+Date of birth: April 8, 2005
+Patient relationship to member: Self
+Address: 242 Maple Road, Providence, RI 02903
+
+Provider name: Greenfield Family Practice
+Dates of service: November 6, 2026 to November 25, 2026
+Total amount claimed: $660.00
+Itemized bill attached: Yes
+
+Member signature: David Moreau
+Date signed: December 2, 2026

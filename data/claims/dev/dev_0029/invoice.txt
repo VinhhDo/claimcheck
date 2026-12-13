@@ -1,0 +1,15 @@
+GREENFIELD FAMILY PRACTICE
+Itemized Statement
+
+Invoice number: GFP-2026-8122
+Patient: Grace Nguyen
+Date of birth: 01/09/1963
+
+Line  Date        Service                                        Amount
+1     2026-04-12  Physiotherapy session, manual therapy          $125.00
+2     2026-04-15  Hinged knee brace                              $165.00
+3     2026-04-23  MRI of lumbar spine, without contrast          $765.00
+
+Total charges: $1,055.00
+Paid by patient: $1,055.00
+Balance due: $0.00

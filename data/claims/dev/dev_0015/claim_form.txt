@@ -1,0 +1,16 @@
+MEMBER REIMBURSEMENT CLAIM FORM
+
+Plan ID: HP-GOLD-2026
+Member ID:
+Member name: Maria Reyes
+Date of birth: 1956-07-11
+Patient relationship to member: Self
+Address: 214 Lake Drive, Worcester, MA 01608
+
+Provider name: Greenfield Family Practice
+Dates of service: 2026-10-02 to 2026-10-19
+Total amount claimed: $540.00
+Itemized bill attached: Yes
+
+Member signature: Maria Reyes
+Date signed: 2026-10-27

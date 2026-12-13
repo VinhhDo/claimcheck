@@ -1,0 +1,16 @@
+MEMBER REIMBURSEMENT CLAIM FORM
+
+Plan ID:                         HP-GOLD-2026
+Member ID:                       M-364106
+Member name:                     Grace Grant
+Date of birth:                   1952-05-06
+Patient relationship to member:  Self
+Address:                         3 Elm Street, Portland, ME 04101
+
+Provider name:                   Hillcrest Care Clinic
+Dates of service:                2026-07-20 to 2026-08-04
+Total amount claimed:            $2,285.00
+Itemized bill attached:          Yes
+
+Member signature:                Grace Grant
+Date signed:                     2026-08-14

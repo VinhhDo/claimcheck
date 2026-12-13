@@ -1,0 +1,15 @@
+SUMMIT ORTHOPEDICS
+Itemized Statement
+
+Invoice number: SO-2026-4991
+Patient: Elena Grant
+Date of birth: 12/08/1985
+
+Line  Date        Service                                        Amount
+1     2026-02-03  Office visit, evaluation of lower back pain    $210.00
+2     2026-02-18  CT scan of chest, without contrast             $665.00
+3     2026-02-19  Physiotherapy session, manual therapy          $100.00
+
+Total charges: $975.00
+Paid by patient: $975.00
+Balance due: $0.00

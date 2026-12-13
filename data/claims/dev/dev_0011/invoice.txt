@@ -1,0 +1,15 @@
+HARBOR VIEW PHYSICIANS
+Itemized Statement
+
+Invoice number: HVP-2026-3955
+Patient: Thomas Nguyen
+Date of birth: 06/10/2005
+
+Line  Date        Service                                        Amount
+1     2026-12-22  Hinged knee brace                              $125.00
+2     2026-12-30  MRI of lumbar spine, without contrast          $1015.00
+3     2027-01-03  Office visit, evaluation of right knee pain    $170.00
+
+Total charges: $1310.00
+Paid by patient: $1310.00
+Balance due: $0.00

@@ -1,0 +1,17 @@
+NORTHGATE HEALTH CENTER
+Itemized Statement
+
+Invoice number: NHC-2026-5650
+Patient: Michael Hughes
+Date of birth: 10/27/1996
+
+Line  Date        Service                                        Amount
+1     2026-02-06  MRI of right knee, without contrast            $575.00
+2     2026-02-14  MRI of right knee, without contrast            $845.00
+3     2026-02-17  Hinged knee brace                              $165.00
+4     2026-02-18  Physiotherapy session, manual therapy          $110.00
+5     2026-02-22  MRI of lumbar spine, without contrast          $730.00
+
+Total charges: $2,425.00
+Paid by patient: $2,425.00
+Balance due: $0.00

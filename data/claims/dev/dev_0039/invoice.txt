@@ -1,0 +1,16 @@
+BAYVIEW MEDICAL ASSOCIATES
+Itemized Statement
+
+Invoice number: BMA-2026-8712
+Patient: Michael Nguyen
+Date of birth: 01/19/1993
+
+Line  Date        Service                                        Amount
+1     2026-04-15  Physiotherapy session, manual therapy          125.00 USD
+2     2026-04-19  Physiotherapy session, therapeutic exercise    100.00 USD
+3     2026-04-23  Physiotherapy session, therapeutic exercise    110.00 USD
+4     2026-04-26  Hinged knee brace                              125.00 USD
+
+Total charges: 460.00 USD
+Paid by patient: 460.00 USD
+Balance due: 0.00 USD

@@ -1,0 +1,15 @@
+PLAN SCHEDULE
+
+Plan ID: HP-BRONZE-2026
+Plan name: Bronze Health Plan
+Member ID: M-428233
+Member name: Omar Hughes
+
+Coverage start date: 2026-01-01
+Coverage end date: 2026-12-31
+
+Annual maximum benefit: $50,000
+Office visits: no annual limit
+Imaging (MRI, CT): up to $2,000 per calendar year
+Physiotherapy: up to 20 sessions per calendar year
+Durable medical equipment (braces, crutches): up to $500 per calendar year

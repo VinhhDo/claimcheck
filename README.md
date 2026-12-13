@@ -104,4 +104,5 @@ Sara Haghani, Jay Liu, Vlnh Do, Michael Wicaksono.
 ## Limits
 
 All claims and rules are synthetic, so the results say nothing about accuracy
-on real insurance claims.
+on real insurance claims. All people, providers, IDs and addresses in the data
+are invented; any match with a real person or organisation is a coincidence.
