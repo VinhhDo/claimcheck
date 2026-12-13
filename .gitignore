@@ -1,0 +1,29 @@
+# --- Python ---
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# --- Secrets: the API key lives only in .env ---
+.env
+
+# --- Closed test set ---
+# The 80 test claims stay out of the repo until the settings are frozen.
+# Remove this line after the freeze, then commit the test claims.
+data/claims/test/*
+!data/claims/test/.gitkeep
+
+# --- Rebuilt on each run ---
+data/chroma/
+
+# Note: cache/llm_cache.sqlite IS committed. Replay mode reads it,
+# so the recorded runs can be reproduced without an API key.
+
+# --- OS / editor noise ---
+.DS_Store
+Thumbs.db
+~$*.docx
+
+# --- Private review notes, never committed ---
+note/

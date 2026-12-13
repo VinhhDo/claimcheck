@@ -1,0 +1,9 @@
+[project]
+name = "claimcheck"
+version = "0.1.0"
+description = "Evidence-grounded insurance claim review assistant (DADS5250 final project)"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
