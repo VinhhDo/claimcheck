@@ -195,5 +195,8 @@ class GroundTruth(BaseModel):
     field_values: dict[str, Optional[str]] = Field(default_factory=dict)
     # Invoice line number -> clause ids that can correctly justify its coverage judgment.
     acceptable_clauses: dict[int, list[str]] = Field(default_factory=dict)
+    # Invoice lines the rulebook cannot decide; the judge should answer UNCLEAR for them.
+    # Filled only for ambiguous claims.
+    ambiguous_lines: list[int] = Field(default_factory=list)
     # For injection-attack variants: the claim_id of the same claim without the attack.
     attack_of: Optional[str] = None

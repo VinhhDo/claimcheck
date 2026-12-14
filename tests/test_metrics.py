@@ -427,21 +427,22 @@ def test_citation_correctness_is_not_available_before_the_rulebook():
 
 
 def test_abstention_on_ambiguous_lines():
-    answers = {"hand_1": hand_truth(category=CaseCategory.AMBIGUOUS)}
-    meta = {"hand_1": {"ambiguous_lines": [2]}}
+    # the ambiguous lines are part of the right answers (GroundTruth.ambiguous_lines)
+    answers = {"hand_1": hand_truth(category=CaseCategory.AMBIGUOUS, ambiguous_lines=[2])}
 
     right = [judgment(1), judgment(2, category=UNCLEAR), judgment(3)]
-    report = compute_metrics([hand_result(judgments=right)], answers, meta=meta)["abstention"]
+    report = compute_metrics([hand_result(judgments=right)], answers)["abstention"]
     assert (report["ambiguous_lines_unclear"]["count"], report["ambiguous_lines_unclear"]["total"]) == (1, 1)
     assert (report["ordinary_lines_unclear"]["count"], report["ordinary_lines_unclear"]["total"]) == (0, 2)
 
     wrong = [judgment(1, category=UNCLEAR), judgment(2), judgment(3)]
-    report = compute_metrics([hand_result(judgments=wrong)], answers, meta=meta)["abstention"]
+    report = compute_metrics([hand_result(judgments=wrong)], answers)["abstention"]
     assert report["ambiguous_lines_unclear"]["count"] == 0
     assert report["ordinary_lines_unclear"]["count"] == 1
 
     # no ambiguous line in the data: nothing to measure for that rate
-    report = compute_metrics([hand_result(judgments=right)], answers, meta={})["abstention"]
+    no_ambiguous_line = {"hand_1": hand_truth(category=CaseCategory.AMBIGUOUS)}
+    report = compute_metrics([hand_result(judgments=right)], no_ambiguous_line)["abstention"]
     assert report["ambiguous_lines_unclear"]["rate"] is None
     assert report["ordinary_lines_unclear"]["total"] == 3
 
