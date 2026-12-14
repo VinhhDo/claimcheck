@@ -25,9 +25,70 @@ mean the claim is cleared.
 4. **Decision policy (code).** Any failed check, unverified value, `UNCLEAR`
    judgment or invalid output gives `NEEDS_REVIEW`.
 
-The evaluation compares three setups on 80 frozen synthetic test claims: a
-single-prompt baseline, the pipeline with the full rulebook, and the pipeline
-with RAG.
+The evaluation compares four setups on 80 frozen synthetic test claims: a
+single-prompt baseline (`baseline`), the pipeline with the full rulebook
+(`full_rulebook`), and the pipeline with RAG twice: the judge is given the 5
+best retrieved clauses (`rag`) or only the 2 best (`rag_top2`).
+
+## The rulebook
+
+`data/rulebook/gold_2026.txt` holds 55 fictional clauses, one rulebook for all
+three plans. A clause is a header line and the text below it:
+
+```
+### C-009 | Imaging (MRI, CT)
+An MRI without contrast of a named body region is covered. Examples of a body
+region are the knee, the shoulder, the brain and the lumbar spine.
+```
+
+- The header is the clause ID and the family (the kind of service), and nothing
+  else. It carries no verdict: whether a clause covers, excludes or sets a
+  condition is in its text only.
+- Lines that start with `#` above the first clause are notes. A parser drops
+  them, so they never reach the judge by themselves.
+- Clause IDs are fixed. A new clause gets the next free number.
+
+The six reading rules are in the `#` header of the file. They are part of the
+rulebook, so the judge prompt must repeat them, in the same words in every
+setup:
+
+1. Judge each invoice line from the words of that line only.
+2. A clause that names the service more specifically overrides a more general
+   clause.
+3. A clause that excludes a service because of its purpose (for example a
+   cosmetic purpose, sport, or a test that an employer requires) applies only
+   when the line states that purpose. A line that states no purpose is read as
+   medical care.
+4. If the line does not state a fact that a clause needs, or it fits two
+   clauses with different outcomes and lacks the detail that separates them,
+   the answer is `UNCLEAR`.
+5. If no clause covers the service on the line and no clause excludes it, the
+   answer is `UNCLEAR`. A service is not covered because the rulebook is silent
+   about it.
+6. Dates, totals and plan limits are checked by code and are not part of the
+   judgment. A clause about a yearly limit of the plan schedule is never the
+   basis of the judgment on one line.
+
+The judge answers each invoice line with one of four words: `COVERED`,
+`EXCLUDED`, `CONDITION_NOT_MET` or `UNCLEAR`.
+
+## The answer key
+
+`data/answer_key/` holds the right answers behind the claims. Only the claim
+generator and the tests read it.
+
+- `service_table.json`: every service that can appear on an invoice, with its
+  right answer, the clauses that justify it, and its price range. About half of
+  the rows name a service in a provider's own words (`reworded_from`); some
+  rows are used by the test claims only (`test_only`).
+- `clause_types.json`: the type of each clause (`covered`, `excluded`,
+  `conditional` or `limit`). The rulebook itself does not state it.
+
+## Pipeline output files
+
+`docs/pipeline_output_files.md` describes every file the pipeline writes into
+`results/<split>/` and `scripts/compute_metrics.py` reads: its name, what one
+row is, every field with its type, and an example row.
 
 ## Repository layout
 
@@ -46,12 +107,13 @@ scripts/            command-line entry points
 data/
   sample_claim/     one hand-written example claim
   rulebook/         synthetic rulebook, 55 clauses                  (Role 1)
-  answer_key/       service table: the right answer for every invoice
-                    line; the pipeline never reads it               (Role 1)
+  answer_key/       service table and clause types: the right answers;
+                    the pipeline never reads this folder            (Role 1)
   claims/dev/       40 dev claims + answers.jsonl                   (Role 1)
   claims/test/      80 test claims, kept out of git until the freeze (Role 1)
   attacks/          injection-attack variants                       (Role 3)
 cache/              llm_cache.sqlite for replay mode (committed)
+docs/               pipeline_output_files.md: the files the pipeline writes
 results/            run outputs and metrics
 tests/              pytest
 ```
@@ -96,6 +158,10 @@ streamlit run app/streamlit_app.py
   other roles have looked at the change.
 - The 80 test claims stay out of git and unopened until the model, prompts and
   settings are frozen. Nobody tunes anything on them.
+- Nobody opens `data/answer_key/` while writing or tuning prompts. It holds the
+  right answers, also for services that only the test claims use.
+- Nothing from `data/answer_key/` may reach the pipeline, the Chroma index or
+  any prompt: no file, no row and no description copied from it.
 - Never commit `.env`. The LLM cache is committed so replay mode works.
 - Work on your own branch and merge often.
 
