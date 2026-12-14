@@ -58,11 +58,12 @@ class CaseCategory(str, Enum):
 
 
 class Config(str, Enum):
-    """The three setups the evaluation compares."""
+    """The setups the evaluation compares."""
 
     BASELINE = "baseline"  # one prompt does everything
     FULL_RULEBOOK = "full_rulebook"  # pipeline, judge sees every clause
-    RAG = "rag"  # pipeline, judge sees retrieved clauses only
+    RAG = "rag"  # pipeline, judge sees the 5 best retrieved clauses
+    RAG_TOP2 = "rag_top2"  # the same as RAG, but the judge sees only the 2 best retrieved clauses
 
 
 UNCLEAR = "UNCLEAR"  # coverage category when the judge cannot decide
