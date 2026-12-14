@@ -4,8 +4,10 @@ A clean claim has no faults: the same member, plan and amounts appear in all
 three documents, every service date is inside the coverage period, the line
 amounts add up to the totals, and no plan limit is exceeded.
 
-The service list below is temporary. Role 3 owns the final service list,
-which will replace SERVICES when it is ready.
+The services on the invoice lines come from the service table (see
+service_table.py). A clean claim has only covered services: mostly plain
+ones, and now and then a covered look-alike, which looks like a problem but
+is covered.
 """
 
 from __future__ import annotations
@@ -13,6 +15,8 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass, field
 from datetime import date, timedelta
+
+from claimcheck.datagen.service_table import services
 
 # ---------------------------------------------------------------- input lists
 
@@ -68,26 +72,8 @@ LIMITS = {
 }
 
 
-@dataclass(frozen=True)
-class Service:
-    description: str
-    category: str  # a key of LIMITS
-    low: int  # price range in dollars
-    high: int
-
-
-SERVICES = [
-    Service("Office visit, evaluation of right knee pain", "office", 150, 220),
-    Service("Office visit, follow-up", "office", 90, 150),
-    Service("Office visit, evaluation of lower back pain", "office", 150, 220),
-    Service("MRI of right knee, without contrast", "imaging", 550, 900),
-    Service("MRI of lumbar spine, without contrast", "imaging", 700, 1100),
-    Service("CT scan of chest, without contrast", "imaging", 400, 700),
-    Service("Physiotherapy session, therapeutic exercise", "physio", 100, 140),
-    Service("Physiotherapy session, manual therapy", "physio", 100, 140),
-    Service("Hinged knee brace", "dme", 110, 180),
-    Service("Pair of forearm crutches", "dme", 60, 110),
-]
+# The share of the lines of a clean claim that are covered look-alikes.
+LOOK_ALIKE_SHARE = 0.15
 
 # ---------------------------------------------------------------- claim data
 
@@ -97,7 +83,7 @@ class Line:
     line_no: int
     service_date: date
     description: str
-    category: str
+    category: str  # the limit category: a key of LIMITS, or "none"
     amount: int  # in cents, so sums are exact
 
 
@@ -116,6 +102,8 @@ class ClaimData:
     date_signed: date
     lines: list[Line] = field(default_factory=list)
     relationship: str = "Self"
+    # "dev" or "test": a dev claim never uses a test-only row of the service table.
+    split: str = "dev"
     # What one document says when it differs from the shared data above.
     # Only faults write here. Key: a name from DOC_FIELDS. Value: the same
     # type as the shared value, or None for a field left blank.
@@ -215,24 +203,26 @@ def within_limits(lines: list[Line]) -> bool:
     return not exceeded_limits(lines)
 
 
-def _random_lines(rng: random.Random) -> list[Line]:
-    """3 to 6 service lines over at most three weeks, inside the coverage period."""
+def _random_lines(rng: random.Random, split: str) -> list[Line]:
+    """3 to 6 covered service lines over at most three weeks, inside the coverage period."""
+    plain = services("covered", split, look_alike=False)
+    look_alikes = services("covered", split, look_alike=True)
     first = COVERAGE_START + timedelta(days=rng.randint(4, 320))
     n_lines = rng.randint(3, 6)
     offsets = sorted(rng.randint(0, 21) for _ in range(n_lines))
     lines = []
     for i, offset in enumerate(offsets, start=1):
-        service = rng.choice(SERVICES)
-        dollars = rng.randrange(service.low, service.high + 1, 5)
+        service = rng.choice(look_alikes if rng.random() < LOOK_ALIKE_SHARE else plain)
+        dollars = rng.choice(service.prices())
         lines.append(Line(i, first + timedelta(days=offset), service.description, service.category, dollars * 100))
     return lines
 
 
-def make_clean_claim(rng: random.Random) -> ClaimData:
+def make_clean_claim(rng: random.Random, split: str = "dev") -> ClaimData:
     """Random data for one claim with no faults."""
-    lines = _random_lines(rng)
+    lines = _random_lines(rng, split)
     while not within_limits(lines):
-        lines = _random_lines(rng)
+        lines = _random_lines(rng, split)
 
     plan_id, plan_name = rng.choice(PLANS)
     provider = rng.choice(PROVIDERS)
@@ -253,4 +243,5 @@ def make_clean_claim(rng: random.Random) -> ClaimData:
         coverage_end=COVERAGE_END,
         date_signed=last_date + timedelta(days=rng.randint(2, 10)),
         lines=lines,
+        split=split,
     )

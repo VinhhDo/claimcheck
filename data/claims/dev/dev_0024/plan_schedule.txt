@@ -1,12 +1,12 @@
 PLAN SCHEDULE
 
-Plan ID: HP-BRONZE-2026
-Plan name: Bronze Health Plan
-Member ID: M-467677
-Member name: Brian Ahmed
+Plan ID: HP-SILVER-2026
+Plan name: Silver Health Plan
+Member ID: M-504419
+Member name: Kevin Larsen
 
-Coverage start date: 2026-01-01
-Coverage end date: 2026-12-31
+Coverage start date: January 1, 2026
+Coverage end date: December 31, 2026
 
 Annual maximum benefit: $50,000
 Office visits: no annual limit

@@ -1,9 +1,9 @@
 PLAN SCHEDULE
 
-Plan ID: HP-BRONZE-2026
-Plan name: Bronze Health Plan
-Member ID: M-112122
-Member name: Aisha Ahmed
+Plan ID: HP-GOLD-2026
+Plan name: Gold Health Plan
+Member ID: M-281275
+Member name: Brian Grant
 
 Coverage start date: 2026-01-01
 Coverage end date: 2026-12-31

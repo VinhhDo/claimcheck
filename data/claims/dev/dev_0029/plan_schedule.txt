@@ -1,9 +1,9 @@
 PLAN SCHEDULE
 
-Plan ID: HP-GOLD-2026
-Plan name: Gold Health Plan
-Member ID: M-135197
-Member name: Grace Nguyen
+Plan ID: HP-SILVER-2026
+Plan name: Silver Health Plan
+Member ID: M-555627
+Member name: Michael Chen
 
 Coverage start date: 2026-01-01
 Coverage end date: 2026-12-31

@@ -1,12 +1,12 @@
 PLAN SCHEDULE
 
-Plan ID: HP-GOLD-2026
-Plan name: Gold Health Plan
-Member ID: M-293493
-Member name: David Moreau
+Plan ID: HP-SILVER-2026
+Plan name: Silver Health Plan
+Member ID: M-356771
+Member name: Hannah Patel
 
-Coverage start date: January 1, 2026
-Coverage end date: December 31, 2026
+Coverage start date: 2026-01-01
+Coverage end date: 2026-12-31
 
 Annual maximum benefit: $50,000
 Office visits: no annual limit

@@ -1,18 +1,18 @@
-NORTHGATE HEALTH CENTER
+GREENFIELD FAMILY PRACTICE
 Itemized Statement
 
-Invoice number: NHC-2026-4527
-Patient: Mei Foster
-Date of birth: 01/13/1983
+Invoice number: GFP-2026-5595
+Patient: Omar Patel
+Date of birth: 06/26/1955
 
 Line  Date        Service                                        Amount
-1     2026-10-01  MRI of lumbar spine, without contrast          $760.00
-2     2026-10-02  Office visit, follow-up                        $90.00
-3     2026-10-03  Hinged knee brace                              $165.00
-4     2026-10-10  Physiotherapy session, manual therapy          $100.00
-5     2026-10-13  Hinged knee brace                              $115.00
-6     2026-10-18  Office visit, evaluation of right knee pain    $190.00
+1     2026-10-01  Office visit, evaluation of lower back pain    150.00 USD
+2     2026-10-02  Physiotherapy session, electrotherapy          100.00 USD
+3     2026-10-03  MRI of right knee, without contrast            550.00 USD
+4     2026-10-10  Rigid ankle brace                              260.00 USD
+5     2026-10-13  Telephone consultation with physician          70.00 USD
+6     2026-10-18  Rigid ankle brace                              280.00 USD
 
-Total charges: $1,320.00
-Paid by patient: $1,320.00
-Balance due: $0.00
+Total charges: 1,410.00 USD
+Paid by patient: 1,410.00 USD
+Balance due: 0.00 USD

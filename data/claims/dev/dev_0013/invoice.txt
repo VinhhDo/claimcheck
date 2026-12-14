@@ -1,15 +1,15 @@
-GREENFIELD FAMILY PRACTICE
+BAYVIEW MEDICAL ASSOCIATES
 Itemized Statement
 
-Invoice number: GFP-2026-4434
-Patient: Grace Ivanova
-Date of birth: 09/01/2002
+Invoice number: BMA-2026-7646
+Patient: Thomas Reyes
+Date of birth: 04/14/1980
 
 Line  Date        Service                                        Amount
-1     2026-02-26  Physiotherapy session, therapeutic exercise    $105.00
-2     2026-03-05  Office visit, evaluation of right knee pain    $200.00
-3     2026-03-06  Office visit, evaluation of right knee pain    $160.00
+1     2026-02-26  MRI scan, right knee joint, without contrast   $550.00
+2     2026-03-05  Office visit: assessment, sore right knee      $160.00
+3     2026-03-06  Office visit, review of test results           $105.00
 
-Total charges: $465.00
-Paid by patient: $465.00
+Total charges: $815.00
+Paid by patient: $815.00
 Balance due: $0.00

@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from claimcheck.datagen.base import DOC_FIELDS, LIMITS, SERVICES, ClaimData, Line, within_limits
+from claimcheck.datagen.base import DOC_FIELDS, LIMITS, ClaimData, Line, within_limits
 from claimcheck.datagen.faults import ALL_FAULTS, CHECK_FAULTS, DEV_MIX, RULEBOOK_READY, TEST_MIX, compatible
 from claimcheck.datagen.generator import (
     COUNTS_FILE,
@@ -25,7 +25,7 @@ from claimcheck.datagen.generator import (
     render,
 )
 from claimcheck.datagen.inject import BLANKABLE, faults_present
-from claimcheck.datagen.rulebook_cases import RulebookNotReady
+from claimcheck.datagen.service_table import BY_DESCRIPTION, SERVICES, services
 from claimcheck.datagen.templates import (
     DATE_FORMATS,
     VARIATIONS,
@@ -271,7 +271,7 @@ def line_sum(values: dict) -> int:
 
 
 def test_each_fault_function_makes_exactly_its_fault():
-    for fault in CHECK_FAULTS:
+    for fault in ALL_FAULTS:
         for seed in SEEDS:
             built = build_claim("dev_0001", "dev", CaseCategory.SINGLE_FAULT, seed, [fault])
             assert [made.fault_type for made in built.truth.faults] == [fault]
@@ -360,7 +360,9 @@ def test_limit_exceeded():
             prefix = f"invoice.line_items.{line.line_no}"
             category = category_of[values[f"{prefix}.description"]]
             totals[category] = totals.get(category, 0) + cents(values[f"{prefix}.amount"])
-        over = [c for c, total in totals.items() if LIMITS[c].kind == "amount" and total > LIMITS[c].value * 100]
+        over = [
+            c for c, total in totals.items() if c in LIMITS and LIMITS[c].kind == "amount" and total > LIMITS[c].value * 100
+        ]
 
         assert len(over) == 1
         categories.add(over[0])
@@ -387,7 +389,7 @@ def test_multi_fault_claims_have_exactly_their_faults():
 
 def test_every_combination_of_two_or_three_faults():
     for size in (2, 3):
-        for combination in itertools.combinations(CHECK_FAULTS, size):
+        for combination in itertools.combinations(ALL_FAULTS, size):
             fit_together = all(compatible(a, b) for a, b in itertools.combinations(combination, 2))
             for seed in range(20):
                 if fit_together:
@@ -410,13 +412,125 @@ def test_a_wrong_number_of_faults_is_refused():
         build_claim("dev_0001", "dev", CaseCategory.MULTI_FAULT, 1, [two[0], two[0]])
 
 
-def test_claims_that_need_the_rulebook_are_not_built_yet():
-    with pytest.raises(RulebookNotReady):
-        build_claim("dev_0001", "dev", CaseCategory.AMBIGUOUS, 1)
-    with pytest.raises(RulebookNotReady):
-        build_claim("dev_0001", "dev", CaseCategory.SINGLE_FAULT, 1, [FaultType.EXCLUDED_SERVICE])
-    with pytest.raises(RulebookNotReady):
-        build_claim("dev_0001", "dev", CaseCategory.SINGLE_FAULT, 1, [FaultType.UNMET_CONDITION])
+def test_a_limit_fault_keeps_the_lines_of_the_judge_faults():
+    # A claim of three lines with both judge faults and the limit fault gets a fourth line.
+    three = [FaultType.EXCLUDED_SERVICE, FaultType.UNMET_CONDITION, FaultType.LIMIT_EXCEEDED]
+    short_claims = 0
+    for seed in SEEDS:
+        clean = build_claim("dev_0001", "dev", CaseCategory.CLEAN, seed)
+        built = build_claim("dev_0001", "dev", CaseCategory.MULTI_FAULT, seed, three)
+        assert len(built.data.lines) == max(len(clean.data.lines), 4)
+        short_claims += len(clean.data.lines) == 3
+        assert faults_present(built.data) == set(three)
+        cases = [BY_DESCRIPTION[line.description].case for line in built.data.lines]
+        assert cases.count("excluded") == cases.count("unmet_condition") == 1
+        assert [line.line_no for line in built.data.lines] == list(range(1, len(built.data.lines) + 1))
+        assert_values_appear_in_text(built)
+    assert short_claims > 0
+
+
+# ---------------------------------------------------------------- the rulebook: judge faults and ambiguous claims
+
+
+def changed_lines(changed: set[str]) -> set[int]:
+    """The invoice lines among the keys whose value changed."""
+    return {int(key.split(".")[2]) for key in changed if key.startswith("invoice.line_items.")}
+
+
+@pytest.mark.parametrize(
+    "fault, case",
+    [(FaultType.EXCLUDED_SERVICE, "excluded"), (FaultType.UNMET_CONDITION, "unmet_condition")],
+)
+def test_judge_fault(fault, case):
+    used = set()
+    for seed in SEEDS:
+        clean, faulty, changed = clean_and_faulty(seed, fault)
+        values = faulty.truth.field_values
+        (number,) = changed_lines(changed)
+        service = BY_DESCRIPTION[values[f"invoice.line_items.{number}.description"]]
+        used.add(service.description)
+
+        assert faulty.truth.faults[0].line_no == number
+        assert service.case == case
+        assert faulty.truth.acceptable_clauses[number] == list(service.acceptable_clauses)
+        assert cents(values[f"invoice.line_items.{number}.amount"]) // 100 in service.prices()
+        assert faulty.truth.ambiguous_lines == []
+        # one line got another service and amount; the totals follow the lines; no limit is passed
+        assert all(key.endswith(("description", "amount", "total_charges", "total_claimed")) for key in changed)
+        assert cents(values["invoice.total_charges"]) == line_sum(values) == cents(values["claim_form.total_claimed"])
+        assert within_limits(faulty.data.lines)
+    # over many claims, every row the dev claims may use is used
+    assert used == {service.description for service in services(case, "dev")}
+
+
+def test_ambiguous_claims():
+    used = set()
+    for seed in SEEDS:
+        clean = build_claim("dev_0001", "dev", CaseCategory.CLEAN, seed)
+        built = build_claim("dev_0001", "dev", CaseCategory.AMBIGUOUS, seed)
+        before, after = clean.truth.field_values, built.truth.field_values
+        changed = {key for key in after if before.get(key) != after.get(key)}
+        (number,) = built.truth.ambiguous_lines
+        service = BY_DESCRIPTION[after[f"invoice.line_items.{number}.description"]]
+        used.add(service.description)
+
+        assert service.case == "ambiguous"
+        assert changed_lines(changed) == {number}
+        assert built.truth.acceptable_clauses[number] == list(service.acceptable_clauses)
+        # no fault of the eight types, but the claim needs review
+        assert built.truth.faults == []
+        assert faults_present(built.data) == set()
+        assert built.truth.expected_label == Label.NEEDS_REVIEW
+        assert built.style == "default"
+        assert_values_appear_in_text(built)
+    assert used == {service.description for service in services("ambiguous", "dev")}
+
+    with pytest.raises(ValueError):
+        build_claim("dev_0001", "dev", CaseCategory.AMBIGUOUS, 1, variations=["date_long"])
+
+
+def test_every_line_has_acceptable_clauses_and_clean_claims_have_only_covered_lines():
+    with_look_alike = 0
+    for seed in SEEDS:
+        built = build_claim("dev_0001", "dev", CaseCategory.CLEAN, seed)
+        rows = [BY_DESCRIPTION[line.description] for line in built.data.lines]
+        assert all(row.case == "covered" for row in rows)
+        assert built.truth.ambiguous_lines == []
+        assert built.truth.acceptable_clauses == {
+            line.line_no: list(row.acceptable_clauses) for line, row in zip(built.data.lines, rows)
+        }
+        assert all(line.category == row.category for line, row in zip(built.data.lines, rows))
+        with_look_alike += any(row.look_alike for row in rows)
+    # some clean claims have a covered look-alike, and most lines are plain
+    assert len(SEEDS) * 0.3 < with_look_alike < len(SEEDS) * 0.7
+
+
+def test_about_half_of_the_lines_are_reworded():
+    # Every row the rulebook decides has one reworded row, and both are drawn alike.
+    lines = reworded = 0
+    for seed in SEEDS:
+        for category in (CaseCategory.CLEAN, CaseCategory.MULTI_FAULT):
+            built = build_claim("dev_0001", "dev", category, seed)
+            lines += len(built.data.lines)
+            reworded += sum(bool(BY_DESCRIPTION[line.description].reworded_from) for line in built.data.lines)
+    assert 0.45 < reworded / lines < 0.55
+
+
+def test_dev_claims_never_use_a_test_only_row():
+    test_only = {service.description for service in SERVICES if service.test_only}
+    seen = {"dev": set(), "test": set()}
+    # the test claims draw from twice as many rows, so they need more claims to show every row
+    for split, seeds in (("dev", SEEDS), ("test", range(1000))):
+        for seed in seeds:
+            for category, fault_types in [
+                (CaseCategory.AMBIGUOUS, None),
+                (CaseCategory.MULTI_FAULT, [FaultType.EXCLUDED_SERVICE, FaultType.UNMET_CONDITION]),
+            ]:
+                built = build_claim(f"{split}_0001", split, category, seed, fault_types)
+                seen[split].update(line.description for line in built.data.lines)
+    assert not seen["dev"] & test_only
+    assert test_only <= seen["test"]  # over many claims, the test claims use every test-only row
+    assert {service.description for service in SERVICES if not service.test_only} <= seen["test"]
 
 
 # ---------------------------------------------------------------- the plan of a split
@@ -460,7 +574,12 @@ def test_plan_spreads_the_format_variations_evenly():
         for seed in [*range(20), 1001, 2002]:
             slots = plan_split(mix, seed)
             per_variation = Counter(name for slot in slots for name in slot.variations)
-            assert max(per_variation.values()) - min(per_variation.values()) <= 2
+            # amount_no_comma only shows in a claim with an amount of $1,000 or more.
+            # With the cheaper services of the service table that is under half of
+            # the claims, so this one variation can fall up to three behind.
+            assert max(per_variation.values()) - min(per_variation.values()) <= 3
+            always_visible = [count for name, count in per_variation.items() if name != "amount_no_comma"]
+            assert max(always_visible) - min(always_visible) <= 1
             for slot in slots:
                 wanted = {
                     CaseCategory.FORMAT_VARIATION: (1, 2),
@@ -590,6 +709,9 @@ def test_split_is_saved_and_loads_back(tmp_path, capsys):
     # meta.jsonl holds what is needed to make each claim again
     meta = read_jsonl(tmp_path / META_FILE)
     assert [row["claim_id"] for row in meta] == [answer.claim_id for answer in answers]
+    assert sum(len(row["reworded_lines"]) for row in meta) == sum(
+        group["reworded_lines"] for group in counts["service_rows"].values() if isinstance(group, dict)
+    )
     for row in meta:
         fault_types = [FaultType(name) for name in row["fault_types"]]
         again = build_claim(

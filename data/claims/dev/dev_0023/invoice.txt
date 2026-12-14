@@ -1,17 +1,17 @@
-HARBOR VIEW PHYSICIANS
+RIVERSIDE MEDICAL GROUP
 Itemized Statement
 
-Invoice number: HVP-2026-1790
-Patient: Fatima Rossi
-Date of birth: 06/11/1954
+Invoice number: RMG-2026-2407
+Patient: Laura Bennett
+Date of birth: 07/10/1967
 
 Line  Date        Service                                        Amount
-1     2026-05-11  Physiotherapy session, manual therapy          $110.00
-2     2026-05-13  Office visit, follow-up                        $130.00
-3     2026-05-16  MRI of right knee, without contrast            $815.00
-4     2026-05-21  Physiotherapy session, manual therapy          $120.00
-5     2026-05-25  Hinged knee brace                              $140.00
+1     2026-05-11  Office visit for an aching lower back          $190.00
+2     2026-05-13  Physiotherapy session, electrotherapy          $120.00
+3     2026-05-16  Office visit for an aching lower back          $165.00
+4     2026-05-21  Custom-made knee brace, prescribed             $355.00
+5     2026-05-25  Laser hair removal session                     $200.00
 
-Total charges: $1,315.00
-Paid by patient: $1,315.00
+Total charges: $1,030.00
+Paid by patient: $1,030.00
 Balance due: $0.00

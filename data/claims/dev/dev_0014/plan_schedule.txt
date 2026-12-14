@@ -1,12 +1,12 @@
 PLAN SCHEDULE
 
-Plan ID: HP-SILVER-2026
-Plan name: Silver Health Plan
-Member ID: M-718831
-Member name: Sofia Foster
+Plan ID: HP-BRONZE-2026
+Plan name: Bronze Health Plan
+Member ID: M-249679
+Member name: Laura Costa
 
-Coverage start date: 2026-01-01
-Coverage end date: 2026-12-31
+Coverage start date: January 1, 2026
+Coverage end date: December 31, 2026
 
 Annual maximum benefit: $50,000
 Office visits: no annual limit

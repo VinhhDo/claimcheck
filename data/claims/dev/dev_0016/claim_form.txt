@@ -1,0 +1,16 @@
+MEMBER REIMBURSEMENT CLAIM FORM
+
+Plan ID: HP-GOLD-2026
+Member ID: M-321354
+Member name: Mei Walker
+Date of birth: 1955-08-20
+Patient relationship to member: Self
+Address: 178 Cedar Lane, Hartford, CT 06103
+
+Provider name: Hillcrest Care Clinic
+Dates of service: 2026-07-30 to 2026-08-20
+Total amount claimed: $510.00
+Itemized bill attached: Yes
+
+Member signature: Mei Walker
+Date signed: 2026-08-22

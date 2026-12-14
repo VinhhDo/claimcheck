@@ -1,16 +1,16 @@
-HARBOR VIEW PHYSICIANS
+BAYVIEW MEDICAL ASSOCIATES
 Itemized Statement
 
-Invoice number: HVP-2026-9262
-Patient: Maria Larsen
-Date of birth: 12/24/1999
+Invoice number: BMA-2026-1612
+Patient: Priya Patel
+Date of birth: 05/17/1982
 
 Line  Date        Service                                        Amount
-1     2026-08-24  Physiotherapy session, therapeutic exercise    $125.00
-2     2026-09-03  Office visit, follow-up                        $125.00
-3     2026-09-03  Office visit, follow-up                        $105.00
-4     2026-09-09  Office visit, follow-up                        $125.00
+1     2026-08-24  Office visit, review of test results           $140.00
+2     2026-09-03  Cardiology office visit, physician referral    $215.00
+3     2026-09-03  Office visit for an aching lower back          $185.00
+4     2026-09-09  Brace sizing and adjustment by supplier        $35.00
 
-Total charges: $480.00
-Paid by patient: $480.00
+Total charges: $575.00
+Paid by patient: $575.00
 Balance due: $0.00

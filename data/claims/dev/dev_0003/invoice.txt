@@ -1,18 +1,18 @@
-LAKESIDE CLINIC
+GREENFIELD FAMILY PRACTICE
 Itemized Statement
 
-Invoice number: LC-2026-1315
-Patient: Kevin Murphy
-Date of birth: 12/02/1998
+Invoice number: GFP-2026-2460
+Patient: Maria Chen
+Date of birth: 06/28/1984
 
 Line  Date        Service                                        Amount
-1     2026-07-23  Physiotherapy session, therapeutic exercise    $140.00
-2     2026-07-24  Office visit, evaluation of right knee pain    $170.00
-3     2026-08-01  Office visit, evaluation of right knee pain    $165.00
-4     2026-08-01  Physiotherapy session, therapeutic exercise    $100.00
-5     2026-08-04  MRI of right knee, without contrast            $900.00
-6     2026-08-08  CT scan of chest, without contrast             $435.00
+1     2026-07-23  Office visit, follow-up                        $110.00
+2     2026-07-24  Physiotherapy session, therapeutic exercise    $130.00
+3     2026-08-01  Custom-made knee brace, prescribed             $350.00
+4     2026-08-01  Cardiology office visit, physician referral    $180.00
+5     2026-08-04  Brace fitting and adjustment                   $60.00
+6     2026-08-08  CT of the thorax, without contrast             $670.00
 
-Total charges: $1,910.00
-Paid by patient: $1,910.00
+Total charges: $1,500.00
+Paid by patient: $1,500.00
 Balance due: $0.00

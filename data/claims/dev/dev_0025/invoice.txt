@@ -1,17 +1,17 @@
-NORTHGATE HEALTH CENTER
+GREENFIELD FAMILY PRACTICE
 Itemized Statement
 
-Invoice number: NHC-2026-5650
-Patient: Michael Hughes
-Date of birth: 10/27/1996
+Invoice number: GFP-2026-5851
+Patient: Grace Novak
+Date of birth: 12/17/1994
 
 Line  Date        Service                                        Amount
-1     2026-02-06  MRI of right knee, without contrast            $575.00
-2     2026-02-14  MRI of right knee, without contrast            $845.00
-3     2026-02-17  Hinged knee brace                              $165.00
-4     2026-02-18  Physiotherapy session, manual therapy          $110.00
-5     2026-02-22  MRI of lumbar spine, without contrast          $730.00
+1     2026-02-06  Prescription: ibuprofen 600 mg, 30 tablets     $10.00
+2     2026-02-14  Hinged knee brace                              $165.00
+3     2026-02-17  Ankle brace with stiff side stays              $195.00
+4     2026-02-18  Knee brace with side hinges                    $175.00
+5     2026-02-22  Office visit, review of test results           $145.00
 
-Total charges: $2,425.00
-Paid by patient: $2,425.00
+Total charges: $690.00
+Paid by patient: $690.00
 Balance due: $0.00

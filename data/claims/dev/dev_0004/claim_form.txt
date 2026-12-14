@@ -1,16 +1,16 @@
 MEMBER REIMBURSEMENT CLAIM FORM
 
-Plan ID: HP-GOLD-2026
-Member ID: M-641388
-Member name: Priya Bennett
-Date of birth: 1996-10-19
+Plan ID: HP-BRONZE-2026
+Member ID: M-683464
+Member name: Elena Silva
+Date of birth: 1951-09-12
 Patient relationship to member: Self
-Address: 68 Maple Road, Hartford, CT 06103
+Address: 10 Pine Street, Hartford, CT 06103
 
-Provider name: Lakeside Clinic
+Provider name: Summit Orthopedics
 Dates of service: 2026-07-22 to 2026-08-07
-Total amount claimed: $2,165.00
+Total amount claimed: $710.00
 Itemized bill attached: Yes
 
-Member signature: Priya Bennett
-Date signed: 2026-08-12
+Member signature: Elena Silva
+Date signed: 2026-08-11

@@ -1,9 +1,9 @@
 PLAN SCHEDULE
 
-Plan ID: HP-BRONZE-2026
-Plan name: Bronze Health Plan
-Member ID: M-584222
-Member name: Aisha Grant
+Plan ID: HP-SILVER-2026
+Plan name: Silver Health Plan
+Member ID: M-715895
+Member name: Omar Bennett
 
 Coverage start date: 2026-01-01
 Coverage end date: 2026-12-31

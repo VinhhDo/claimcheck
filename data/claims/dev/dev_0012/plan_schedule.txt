@@ -1,9 +1,9 @@
 PLAN SCHEDULE
 
-Plan ID: HP-BRONZE-2026
-Plan name: Bronze Health Plan
-Member ID: M-381896
-Member name: Mei Silva
+Plan ID: HP-SILVER-2026
+Plan name: Silver Health Plan
+Member ID: M-884234
+Member name: Brian Moreau
 
 Coverage start date: 2026-01-01
 Coverage end date: 2026-12-31

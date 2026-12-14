@@ -1,16 +1,16 @@
-HARBOR VIEW PHYSICIANS
+GREENFIELD FAMILY PRACTICE
 Itemized Statement
 
-Invoice number: HVP-2026-2206
-Patient: Kevin Walker
-Date of birth: 04/01/1980
+Invoice number: GFP-2026-8689
+Patient: Priya Reyes
+Date of birth: 07/19/1997
 
 Line  Date        Service                                        Amount
-1     2026-06-07  Pair of forearm crutches                       $90.00
-2     2026-06-18  Physiotherapy session, manual therapy          $130.00
-3     2026-06-20  Office visit, evaluation of lower back pain    $210.00
-4     2026-06-21  Office visit, evaluation of lower back pain    $180.00
+1     2025-12-27  Urinalysis                                     $30.00
+2     2026-01-08  Pharyngeal swab, bacterial growth test         $60.00
+3     2026-01-10  MRI of lumbar spine, without contrast          $780.00
+4     2026-01-11  Physiotherapy session, manual therapy          $130.00
 
-Total charges: $610.00
-Paid by patient: $610.00
+Total charges: $1,000.00
+Paid by patient: $1,000.00
 Balance due: $0.00

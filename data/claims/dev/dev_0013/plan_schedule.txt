@@ -1,9 +1,9 @@
 PLAN SCHEDULE
 
-Plan ID: HP-GOLD-2026
-Plan name: Gold Health Plan
-Member ID: M-451397
-Member name: Grace Ivanova
+Plan ID: HP-SILVER-2026
+Plan name: Silver Health Plan
+Member ID: M-961348
+Member name: Thomas Reyes
 
 Coverage start date: 2026-01-01
 Coverage end date: 2026-12-31

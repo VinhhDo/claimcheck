@@ -1,17 +1,18 @@
-NORTHGATE HEALTH CENTER
+HARBOR VIEW PHYSICIANS
 Itemized Statement
 
-Invoice number: NHC-2026-8644
-Patient: Mei Silva
-Date of birth: 12/12/1978
+Invoice number: HVP-2026-5665
+Patient: Brian Moreau
+Date of birth: 08/11/1991
 
 Line  Date        Service                                        Amount
-1     2026-02-15  Pair of forearm crutches                       $65.00
-2     2026-02-21  Office visit, evaluation of right knee pain    $165.00
-3     2026-02-21  Physiotherapy session, manual therapy          $125.00
-4     2026-03-01  Pair of forearm crutches                       $85.00
-5     2026-03-05  Office visit, evaluation of right knee pain    $200.00
+1     2026-02-06  MRI of lumbar spine, without contrast          $895.00
+2     2026-02-07  Physiotherapy: hands-on joint mobilisation     $140.00
+3     2026-02-07  Office visit for an aching lower back          $185.00
+4     2026-02-09  CT scan of chest, without contrast             $640.00
+5     2026-02-15  Elbow crutches, two                            $65.00
+6     2026-02-16  Knee brace with side hinges                    $130.00
 
-Total charges: $640.00
-Paid by patient: $640.00
+Total charges: $2,055.00
+Paid by patient: $2,055.00
 Balance due: $0.00

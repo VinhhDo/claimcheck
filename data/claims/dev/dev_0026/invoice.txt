@@ -1,18 +1,18 @@
-RIVERSIDE MEDICAL GROUP
+SUMMIT ORTHOPEDICS
 Itemized Statement
 
-Invoice number: RMG-2026-2081
-Patient: Sofia Novak
-Date of birth: 01/15/1995
+Invoice number: SO-2026-3429
+Patient: Maria Rossi
+Date of birth: 07/03/1995
 
 Line  Date        Service                                        Amount
-1     2026-01-10  Office visit, evaluation of right knee pain    $185.00
-2     2026-01-20  MRI of right knee, without contrast            $820.00
-3     2026-01-20  Office visit, evaluation of lower back pain    $205.00
-4     2026-01-29  Office visit, evaluation of right knee pain    $160.00
-5     2026-01-29  Physiotherapy session, manual therapy          $105.00
-6     2026-01-30  MRI of right knee, without contrast            $595.00
+1     2026-01-10  Abdominal CT, with contrast, authorized        $730.00
+2     2026-01-20  Office visit, follow-up                        $100.00
+3     2026-01-20  Physiotherapy session, manual therapy          $105.00
+4     2026-01-29  Physiotherapy session, electrotherapy          $125.00
+5     2026-01-29  MRI of lumbar spine, without contrast          $735.00
+6     2026-01-30  Pharyngeal swab, bacterial growth test         $35.00
 
-Total charges: $2,070.00
-Paid by patient: $2,070.00
+Total charges: $1,830.00
+Paid by patient: $1,830.00
 Balance due: $0.00

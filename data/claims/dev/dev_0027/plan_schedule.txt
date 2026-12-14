@@ -2,8 +2,8 @@ PLAN SCHEDULE
 
 Plan ID: HP-BRONZE-2026
 Plan name: Bronze Health Plan
-Member ID: M-434978
-Member name: Hannah Moreau
+Member ID: M-814155
+Member name: Laura Novak
 
 Coverage start date: 2026-01-01
 Coverage end date: 2026-12-31

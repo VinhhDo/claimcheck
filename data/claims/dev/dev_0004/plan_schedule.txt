@@ -1,9 +1,9 @@
 PLAN SCHEDULE
 
-Plan ID: HP-GOLD-2026
-Plan name: Gold Health Plan
-Member ID: M-641388
-Member name: Priya Bennett
+Plan ID: HP-BRONZE-2026
+Plan name: Bronze Health Plan
+Member ID: M-683464
+Member name: Elena Silva
 
 Coverage start date: 2026-01-01
 Coverage end date: 2026-12-31

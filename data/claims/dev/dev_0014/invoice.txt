@@ -1,15 +1,15 @@
-HARBOR VIEW PHYSICIANS
+SUMMIT ORTHOPEDICS
 Itemized Statement
 
-Invoice number: HVP-2026-6557
-Patient: Sofia Foster
-Date of birth: 12/20/1983
+Invoice number: SO-2026-9802
+Patient: Laura Costa
+Date of birth: 06/19/1993
 
 Line  Date        Service                                        Amount
-1     2025-12-22  Physiotherapy session, manual therapy          110.00 USD
-2     2026-01-09  MRI of right knee, without contrast            860.00 USD
-3     2026-01-11  Office visit, evaluation of right knee pain    190.00 USD
+1     2026-11-01  Physiotherapy session, manual therapy          $135.00
+2     2026-11-14  Office visit: assessment, sore right knee      $190.00
+3     2026-11-16  Physiotherapy session, manual therapy          $105.00
 
-Total charges: 1,160.00 USD
-Paid by patient: 1,160.00 USD
-Balance due: 0.00 USD
+Total charges: $430.00
+Paid by patient: $430.00
+Balance due: $0.00

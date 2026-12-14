@@ -24,8 +24,8 @@ CHECK_FAULTS = [
     FaultType.LIMIT_EXCEEDED,
 ]
 
-# Faults the coverage judge should find. These need Role 3's rulebook,
-# so build the six faults above first.
+# Faults the coverage judge should find. They come from the rulebook and the
+# service table (see rulebook_cases.py).
 JUDGE_FAULTS = [
     FaultType.EXCLUDED_SERVICE,
     FaultType.UNMET_CONDITION,
@@ -33,12 +33,12 @@ JUDGE_FAULTS = [
 
 ALL_FAULTS = CHECK_FAULTS + JUDGE_FAULTS
 
-# THE SWITCH. False: the rulebook and the service table do not exist yet, so
-# - faulty claims get only the six CHECK_FAULTS, and
-# - AMBIGUOUS claims are skipped (their claim IDs stay free).
-# True: all eight fault types are used and every claim is made. Set it to
-# True only when the code in rulebook_cases.py is written, then generate again.
-RULEBOOK_READY = False
+# THE SWITCH. True: the rulebook and the service table exist, so all eight
+# fault types are used and every claim is made.
+# False: faulty claims get only the six CHECK_FAULTS, and AMBIGUOUS claims are
+# skipped (their claim IDs stay free). Only useful to rebuild the claims as
+# they were before the rulebook.
+RULEBOOK_READY = True
 
 # Pairs of faults that are never put in the same claim.
 # A service outside the coverage period can fall in another calendar year,

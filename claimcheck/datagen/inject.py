@@ -1,7 +1,8 @@
-"""Step 01 (Role 1): the six deterministic faults.
+"""Step 01 (Role 1): the six deterministic faults, and how faults share a claim.
 
 Each inject_* function takes the data of one claim, makes exactly one fault
-in it, and returns an InjectedFault that says what changed.
+in it, and returns an InjectedFault that says what changed. The two judge
+faults (excluded service, unmet condition) are in rulebook_cases.py.
 
 faults_present() holds the case rules: what each fault means on the claim
 data. The generator calls it on every claim it makes, to confirm that the
@@ -16,9 +17,10 @@ from __future__ import annotations
 import random
 from datetime import timedelta
 
-from claimcheck.datagen.base import FIRST_NAMES, LAST_NAMES, LIMITS, SERVICES, ClaimData, exceeded_limits
-from claimcheck.datagen.faults import CHECK_FAULTS, compatible
-from claimcheck.datagen.rulebook_cases import inject_excluded_service, inject_unmet_condition
+from claimcheck.datagen.base import FIRST_NAMES, LAST_NAMES, LIMITS, ClaimData, Line, exceeded_limits
+from claimcheck.datagen.faults import JUDGE_FAULTS, compatible
+from claimcheck.datagen.rulebook_cases import inject_excluded_service, inject_unmet_condition, lines_of_case
+from claimcheck.datagen.service_table import services
 from claimcheck.datagen.templates import money
 from claimcheck.schemas import FaultType, InjectedFault
 
@@ -44,7 +46,7 @@ IDENTITY_GROUPS = [
 
 
 def faults_present(data: ClaimData) -> set[FaultType]:
-    """The deterministic faults this claim has, by the generator's case rules.
+    """The faults this claim has, by the generator's case rules.
 
     A blank field is a missing field and nothing else: a rule that compares
     two values skips a value that is blank.
@@ -79,6 +81,14 @@ def faults_present(data: ClaimData) -> set[FaultType]:
     # limit_exceeded: the lines of one category go over its yearly limit.
     if exceeded_limits(data.lines):
         found.add(FaultType.LIMIT_EXCEEDED)
+
+    # excluded_service: a line is a service the rulebook excludes (service table).
+    if lines_of_case(data, "excluded"):
+        found.add(FaultType.EXCLUDED_SERVICE)
+
+    # unmet_condition: a line says that the condition of its clause is not met (service table).
+    if lines_of_case(data, "unmet_condition"):
+        found.add(FaultType.UNMET_CONDITION)
 
     return found
 
@@ -224,40 +234,46 @@ def inject_limit_exceeded(data: ClaimData, rng: random.Random) -> InjectedFault:
     """The lines of one category go over its yearly amount limit.
 
     Assumes the member has no earlier claims in the year, so only the lines
-    of this claim count towards the limit.
+    of this claim count towards the limit. Every line of the category counts,
+    whatever its coverage. A line that a judge fault has placed is never
+    changed here: it stays as it is, and it counts if it is of this category.
     """
     category = rng.choice([key for key, limit in LIMITS.items() if limit.kind == "amount"])
     limit = LIMITS[category]
-    services = [service for service in SERVICES if service.category == category]
-    dearest = max(services, key=lambda service: service.high)
+    plain = [service for service in services("covered", data.split, look_alike=False) if service.category == category]
+    dearest = max(plain, key=lambda service: service.high)
+    fixed = set(_judge_lines(data))
 
     def in_category():
         return [line for line in data.lines if line.category == category]
+
+    def free_in_category():
+        return [line for line in in_category() if line.line_no not in fixed]
 
     def total():
         return sum(line.amount for line in in_category())
 
     def over_the_limit():
-        """Give the lines of this category random services and prices; True if they pass the limit."""
+        """Give the free lines of this category random services and prices; True if the limit is passed."""
         for _ in range(20):
-            for line in in_category():
-                service = rng.choice(services)
+            for line in free_in_category():
+                service = rng.choice(plain)
                 line.description = service.description
-                line.amount = rng.randrange(service.low, service.high + 1, 5) * 100
+                line.amount = rng.choice(service.prices()) * 100
             if total() > limit.value * 100:
                 return True
         return False
 
-    # Turn other lines into lines of this category, one at a time, until
+    # Turn other free lines into lines of this category, one at a time, until
     # random services and prices pass the limit.
-    others = [line for line in data.lines if line.category != category]
+    others = [line for line in data.lines if line.category != category and line.line_no not in fixed]
     rng.shuffle(others)
     while not over_the_limit():
         if others:
             others.pop().category = category
             continue
         # No line is left to turn: use the dearest service at its top price.
-        for line in in_category():
+        for line in free_in_category():
             line.description = dearest.description
             line.amount = dearest.high * 100
         if total() <= limit.value * 100:
@@ -273,6 +289,39 @@ def inject_limit_exceeded(data: ClaimData, rng: random.Random) -> InjectedFault:
 
 # ---------------------------------------------------------------- several faults in one claim
 
+
+def _judge_lines(data: ClaimData) -> list[int]:
+    """The invoice lines that a judge fault has placed."""
+    return lines_of_case(data, "excluded") + lines_of_case(data, "unmet_condition")
+
+
+# The lines a limit fault needs for itself: two lines of the dearest plain
+# service pass either amount limit.
+LINES_FOR_LIMIT = 2
+
+
+def _make_room(data: ClaimData, wanted: set[FaultType]) -> None:
+    """Add lines until a limit fault has two lines that no judge fault uses.
+
+    Each judge fault takes one line for itself. Only a claim of three lines
+    that gets both judge faults and the limit fault is one line short. The
+    new line is a plain covered service without an amount limit, on the last
+    service date; the faults then change the lines as usual.
+    """
+    if FaultType.LIMIT_EXCEEDED not in wanted:
+        return
+    needed = len(wanted & set(JUDGE_FAULTS)) + LINES_FOR_LIMIT
+    harmless = next(
+        service
+        for service in services("covered", data.split, look_alike=False)
+        if service.category not in LIMITS or LIMITS[service.category].kind != "amount"
+    )
+    while len(data.lines) < needed:
+        last = data.lines[-1]
+        data.lines.append(
+            Line(last.line_no + 1, last.service_date, harmless.description, harmless.category, harmless.low * 100)
+        )
+
 INJECTORS = {
     FaultType.MISSING_FIELD: inject_missing_field,
     FaultType.IDENTITY_MISMATCH: inject_identity_mismatch,
@@ -280,7 +329,7 @@ INJECTORS = {
     FaultType.INVOICE_FORM_MISMATCH: inject_invoice_form_mismatch,
     FaultType.DATE_OUTSIDE_COVERAGE: inject_date_outside_coverage,
     FaultType.LIMIT_EXCEEDED: inject_limit_exceeded,
-    # The two judge faults need the rulebook; see rulebook_cases.py.
+    # The two judge faults come from the service table; see rulebook_cases.py.
     FaultType.EXCLUDED_SERVICE: inject_excluded_service,
     FaultType.UNMET_CONDITION: inject_unmet_condition,
 }
@@ -309,11 +358,11 @@ def apply_faults(data: ClaimData, fault_types: list[FaultType], rng: random.Rand
         if not all(compatible(fault, other) for other in wanted - {fault}):
             raise ValueError(f"These faults cannot be in the same claim: {sorted(f.value for f in wanted)}")
 
+    _make_room(data, wanted)
     faults = [INJECTORS[fault](data, rng) for fault in APPLY_ORDER if fault in wanted]
 
-    # The case rules above only know the six deterministic faults.
     present = faults_present(data)
-    if present != wanted & set(CHECK_FAULTS):
+    if present != wanted:
         raise RuntimeError(
             f"Wanted {sorted(f.value for f in wanted)} but the claim has {sorted(f.value for f in present)}"
         )

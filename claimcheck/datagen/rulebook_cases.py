@@ -1,54 +1,100 @@
-"""Step 01 (Role 1), blocked: everything that needs the rulebook plugs in here.
+"""Step 01 (Role 1): everything in the generator that needs the rulebook.
 
-Nothing in this file works yet. It needs two things from Role 3:
-- the rulebook (data/rulebook/), and
-- the service table: every service that can appear on an invoice, with its
-  coverage case and the clauses that can justify the judgment of that line.
-  The table must be stored outside data/rulebook/, because retrieval indexes
-  that folder and the judge must never see the right answers.
+The two judge faults, the ambiguous claims and the acceptable clauses all
+come from the service table (see service_table.py), which was written
+together with the rulebook in data/rulebook/.
 
-When both exist:
-1. Load the service table here and let base.py take its services from it.
-2. Write the three functions below that raise RulebookNotReady.
-3. Write acceptable_clauses().
-4. Set RULEBOOK_READY = True in faults.py and generate the claims again.
+- inject_excluded_service: one invoice line becomes a service the rulebook
+  excludes.
+- inject_unmet_condition: one invoice line becomes a service whose coverage
+  condition the line says is not met.
+- make_ambiguous: one invoice line becomes a service the rulebook cannot
+  decide.
+- acceptable_clauses: for every invoice line, the clauses that can justify
+  its coverage judgment.
+
+A line that is placed this way never moves the claim over a plan limit, and
+it never replaces a line that another judge fault has already placed.
 """
 
 from __future__ import annotations
 
 import random
 
-from claimcheck.datagen.base import ClaimData
-from claimcheck.schemas import InjectedFault
+from claimcheck.datagen.base import ClaimData, Line, exceeded_limits
+from claimcheck.datagen.service_table import BY_DESCRIPTION, Service, case_of, services
+from claimcheck.schemas import FaultType, InjectedFault
 
 
-class RulebookNotReady(RuntimeError):
-    """This part of the generator needs the rulebook and the service table."""
+def lines_of_case(data: ClaimData, case: str) -> list[int]:
+    """The numbers of the invoice lines whose service has this case in the service table."""
+    return [line.line_no for line in data.lines if case_of(line.description) == case]
+
+
+def _place(data: ClaimData, rng: random.Random, case: str) -> tuple[Line, Service]:
+    """One covered invoice line becomes a random service of the given case.
+
+    The line and the service are picked at random among all pairs. A pair is
+    used with the first price, in random order, that leaves the plan limits
+    as they were. Rows without an amount limit always fit, so a pair is found
+    as long as the claim has a covered line.
+    """
+    over_before = exceeded_limits(data.lines)
+    covered = [line for line in data.lines if case_of(line.description) == "covered"]
+    pairs = [(line, service) for line in covered for service in services(case, data.split)]
+    rng.shuffle(pairs)
+    for line, service in pairs:
+        before = (line.description, line.category, line.amount)
+        prices = list(service.prices())
+        rng.shuffle(prices)
+        for dollars in prices:
+            line.description, line.category, line.amount = service.description, service.category, dollars * 100
+            if exceeded_limits(data.lines) == over_before:
+                return line, service
+        line.description, line.category, line.amount = before
+    raise RuntimeError(f"No {case} service fits this claim without passing a plan limit")
+
+
+def _clauses(service: Service) -> str:
+    return " and ".join(service.acceptable_clauses)
 
 
 def inject_excluded_service(data: ClaimData, rng: random.Random) -> InjectedFault:
     """One invoice line becomes a service that the rulebook excludes."""
-    raise RulebookNotReady("excluded_service needs the service table.")
+    line, service = _place(data, rng, "excluded")
+    return InjectedFault(
+        fault_type=FaultType.EXCLUDED_SERVICE,
+        line_no=line.line_no,
+        note=f"line {line.line_no} is '{service.description}', excluded by {_clauses(service)}",
+    )
 
 
 def inject_unmet_condition(data: ClaimData, rng: random.Random) -> InjectedFault:
     """One invoice line becomes a service whose coverage condition is not met."""
-    raise RulebookNotReady("unmet_condition needs the service table.")
+    line, service = _place(data, rng, "unmet_condition")
+    return InjectedFault(
+        fault_type=FaultType.UNMET_CONDITION,
+        line_no=line.line_no,
+        note=f"line {line.line_no} is '{service.description}', which does not meet the condition of {_clauses(service)}",
+    )
 
 
 def make_ambiguous(data: ClaimData, rng: random.Random) -> list[int]:
-    """One or more invoice lines become ambiguous. Returns their line numbers.
+    """One invoice line becomes ambiguous. Returns its line number in a list.
 
-    An ambiguous line is one that the rulebook cannot decide: its description
-    fits two clauses with different outcomes, or lacks a detail a clause needs.
-    The claim has no fault of the eight types, and its label is NEEDS_REVIEW.
+    An ambiguous line is one that the rulebook cannot decide: it does not
+    state the fact a conditional clause needs, or it fits two clauses with
+    different outcomes and lacks the detail that separates them. The claim
+    has no fault of the eight types, and its label is NEEDS_REVIEW.
     """
-    raise RulebookNotReady("Ambiguous claims need the service table.")
+    line, _ = _place(data, rng, "ambiguous")
+    return [line.line_no]
 
 
 def acceptable_clauses(data: ClaimData) -> dict[int, list[str]]:
     """Invoice line number -> the clause IDs that can justify its coverage judgment.
 
-    Empty until the service table exists.
+    For an ambiguous line these are the clauses the line cannot be decided
+    between, or the one clause whose condition it does not state.
     """
-    return {}
+    return {line.line_no: list(BY_DESCRIPTION[line.description].acceptable_clauses) for line in data.lines}

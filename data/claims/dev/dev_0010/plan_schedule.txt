@@ -1,12 +1,12 @@
 PLAN SCHEDULE
 
-Plan ID: HP-BRONZE-2026
-Plan name: Bronze Health Plan
-Member ID: M-909099
-Member name: David Silva
+Plan ID: HP-GOLD-2026
+Plan name: Gold Health Plan
+Member ID: M-991510
+Member name: Aisha Larsen
 
-Coverage start date: January 1, 2026
-Coverage end date: December 31, 2026
+Coverage start date: 2026-01-01
+Coverage end date: 2026-12-31
 
 Annual maximum benefit: $50,000
 Office visits: no annual limit

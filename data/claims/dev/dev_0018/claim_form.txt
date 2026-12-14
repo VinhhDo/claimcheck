@@ -1,16 +1,16 @@
 MEMBER REIMBURSEMENT CLAIM FORM
 
-Plan ID: HP-BRONZE-2026
-Member ID: M-597397
-Member name: Priya Grant
-Date of birth: 1986-04-09
+Plan ID: HP-SILVER-2026
+Member ID: M-387050
+Member name: Michael Foster
+Date of birth: 1987-01-27
 Patient relationship to member: Self
-Address: 239 Elm Street, Providence, RI 02903
+Address: 80 Maple Road, Worcester, MA 01608
 
-Provider name: Greenfield Family Practice
+Provider name: Lakeside Clinic
 Dates of service: 2026-09-21 to 2026-09-30
-Total amount claimed: $1,725.00
+Total amount claimed: $515.00
 Itemized bill attached: Yes
 
-Member signature: Priya Grant
-Date signed: 2026-10-06
+Member signature: Michael Foster
+Date signed: 2026-10-09

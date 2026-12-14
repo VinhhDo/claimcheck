@@ -43,7 +43,8 @@ from claimcheck.datagen import faults as fault_plan
 from claimcheck.datagen.base import DOC_FIELDS, LIMITS, ClaimData, make_clean_claim
 from claimcheck.datagen.faults import ALL_FAULTS, CHECK_FAULTS, JUDGE_FAULTS, compatible
 from claimcheck.datagen.inject import apply_faults, faults_present
-from claimcheck.datagen.rulebook_cases import acceptable_clauses, make_ambiguous
+from claimcheck.datagen.rulebook_cases import acceptable_clauses, lines_of_case, make_ambiguous
+from claimcheck.datagen.service_table import BY_DESCRIPTION
 from claimcheck.datagen.templates import VARIATIONS, render_claim_form, render_invoice, render_plan_schedule
 from claimcheck.io import save_answers, save_claim
 from claimcheck.schemas import CaseCategory, ClaimDocuments, FaultType, GroundTruth, Label
@@ -176,7 +177,7 @@ def build_claim(
     right answers with or without a variation.
     """
     rng = random.Random(seed)
-    data = make_clean_claim(rng)
+    data = make_clean_claim(rng, split)
     style = "default"
     faults = []
     ambiguous_lines = []
@@ -199,6 +200,8 @@ def build_claim(
         faults = apply_faults(data, list(fault_types), rng)
     elif faults_present(data):
         raise RuntimeError(f"A {category.value} claim has faults: {faults_present(data)}")
+    if lines_of_case(data, "ambiguous") != ambiguous_lines:
+        raise RuntimeError(f"A {category.value} claim has ambiguous lines: {lines_of_case(data, 'ambiguous')}")
     if variations or category == CaseCategory.FORMAT_VARIATION:
         style = pick_style(data, rng, variations or None)
 
@@ -213,6 +216,7 @@ def build_claim(
         expected_label=Label.NEEDS_REVIEW if needs_review else Label.NO_ISSUES_DETECTED,
         field_values=field_values(data),
         acceptable_clauses=acceptable_clauses(data),
+        ambiguous_lines=ambiguous_lines,
     )
     return BuiltClaim(docs, truth, data, style, ambiguous_lines)
 
@@ -253,7 +257,12 @@ def usable_faults() -> list[FaultType]:
     return ALL_FAULTS if fault_plan.RULEBOOK_READY else CHECK_FAULTS
 
 
-def plan_split(mix: dict[CaseCategory, int], seed: int, fault_types: Optional[list[FaultType]] = None) -> list[Slot]:
+def plan_split(
+    mix: dict[CaseCategory, int],
+    seed: int,
+    fault_types: Optional[list[FaultType]] = None,
+    split: Literal["dev", "test"] = "dev",
+) -> list[Slot]:
     """Decide the category and the fault types of every claim of a split.
 
     - The order is shuffled with the seed, so a claim ID does not reveal the
@@ -271,7 +280,8 @@ def plan_split(mix: dict[CaseCategory, int], seed: int, fault_types: Optional[li
       Clean and ambiguous claims are always in the default format.
 
     fault_types are the types to spread over the claims. Without it, they are
-    the usable ones (see usable_faults).
+    the usable ones (see usable_faults). split says which rows of the service
+    table the planned claims may use.
     """
     rng = random.Random(seed)
     categories = [category for category, count in mix.items() for _ in range(count)]
@@ -297,7 +307,7 @@ def plan_split(mix: dict[CaseCategory, int], seed: int, fault_types: Optional[li
         variations = []
         if how_many_variations:
             # Only offer the variations that change this claim's text.
-            data = _planned_data(category, claim_seed(seed, index), faults)
+            data = _planned_data(category, claim_seed(seed, index), faults, split)
             offered = {name: variation_counts[name] for name in visible_variations(data)}
             variations = pick_least_used(offered, how_many_variations, rng)
 
@@ -309,16 +319,16 @@ def plan_split(mix: dict[CaseCategory, int], seed: int, fault_types: Optional[li
     return slots
 
 
-def _planned_data(category: CaseCategory, seed: int, faults: list[FaultType]) -> ClaimData:
+def _planned_data(category: CaseCategory, seed: int, faults: list[FaultType], split: str) -> ClaimData:
     """The data a planned claim will have, to see which variations change its text.
 
-    A claim with a judge fault cannot be built before the rulebook exists;
-    its clean data is used instead.
+    While the rulebook switch is off, a claim with a judge fault is not
+    built; its clean data is used instead.
     """
     needs_rulebook = any(fault in JUDGE_FAULTS for fault in faults) and not fault_plan.RULEBOOK_READY
     if not faults or needs_rulebook:
-        return make_clean_claim(random.Random(seed))
-    return build_claim("plan", "dev", category, seed, faults).data
+        return make_clean_claim(random.Random(seed), split)
+    return build_claim("plan", split, category, seed, faults).data
 
 
 def claim_seed(split_seed: int, index: int) -> int:
@@ -338,6 +348,43 @@ def count_claims(slots: list[Slot]) -> dict:
     }
 
 
+def count_service_rows(built_claims: list[BuiltClaim]) -> dict:
+    """How the rows of the service table are used, for the report.
+
+    For each group of rows: the invoice lines that use one, how many of
+    those lines are reworded (a provider's own words), the distinct rows
+    used, and how many of those are test-only rows.
+    """
+    def group_of(description: str) -> str:
+        service = BY_DESCRIPTION[description]
+        if service.case == "covered":
+            return "covered_look_alike" if service.look_alike else "covered_plain"
+        return service.case
+
+    lines = Counter()
+    reworded = Counter()
+    rows: dict[str, set[str]] = {}
+    with_look_alike = 0
+    for built in built_claims:
+        groups = [group_of(line.description) for line in built.data.lines]
+        with_look_alike += "covered_look_alike" in groups
+        for line, group in zip(built.data.lines, groups):
+            lines[group] += 1
+            reworded[group] += bool(BY_DESCRIPTION[line.description].reworded_from)
+            rows.setdefault(group, set()).add(line.description)
+    report = {
+        group: {
+            "lines": lines[group],
+            "reworded_lines": reworded[group],
+            "distinct_rows": len(rows.get(group, ())),
+            "test_only_rows": sum(BY_DESCRIPTION[description].test_only for description in rows.get(group, ())),
+        }
+        for group in ["covered_plain", "covered_look_alike", "excluded", "unmet_condition", "ambiguous"]
+    }
+    report["claims_with_a_look_alike"] = with_look_alike
+    return report
+
+
 def generate_split(
     split: Literal["dev", "test"],
     mix: dict[CaseCategory, int],
@@ -350,7 +397,8 @@ def generate_split(
     - <claim_id>/claim_form.txt, invoice.txt, plan_schedule.txt
     - answers.jsonl      the right answers (one GroundTruth per line)
     - meta.jsonl         how each claim was made, for failure analysis
-    - fault_counts.json  claims per category and per fault type, for the report
+    - fault_counts.json  claims per category and per fault type, and how the
+                         rows of the service table are used, for the report
     The pipeline may read only the three text files of a claim.
 
     While RULEBOOK_READY is False, only the six deterministic fault types
@@ -361,9 +409,10 @@ def generate_split(
     out_dir.mkdir(parents=True, exist_ok=True)
     _remove_old_claims(split, out_dir)
 
-    planned = plan_split(mix, seed)
+    planned = plan_split(mix, seed, split=split)
     made, skipped = [], []
     answers, meta = [], []
+    built_claims = []
     for slot in planned:
         if slot.needs_rulebook and not fault_plan.RULEBOOK_READY:
             skipped.append(slot)
@@ -374,6 +423,7 @@ def generate_split(
         )
         save_claim(built.docs, out_dir)
         made.append(slot)
+        built_claims.append(built)
         answers.append(built.truth)
         meta.append({
             "claim_id": claim_id,
@@ -383,6 +433,10 @@ def generate_split(
             "fault_types": [fault.fault_type.value for fault in built.truth.faults],
             "fault_notes": [fault.note for fault in built.truth.faults],
             "ambiguous_lines": built.ambiguous_lines,
+            # the lines that name their service in a provider's own words (see service_table.py)
+            "reworded_lines": [
+                line.line_no for line in built.data.lines if BY_DESCRIPTION[line.description].reworded_from
+            ],
         })
 
     save_answers(answers, out_dir)
@@ -399,6 +453,7 @@ def generate_split(
         "planned": count_claims(planned),
         "claims_per_variation": {name: per_variation[name] for name in VARIATIONS},
         "faulty_claims": {"with_variation": with_variation, "without_variation": len(faulty) - with_variation},
+        "service_rows": count_service_rows(built_claims),
         "skipped_claims": [
             {
                 "claim_id": f"{split}_{slot.index:04d}",

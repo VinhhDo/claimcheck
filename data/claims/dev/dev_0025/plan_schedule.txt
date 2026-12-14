@@ -2,8 +2,8 @@ PLAN SCHEDULE
 
 Plan ID: HP-BRONZE-2026
 Plan name: Bronze Health Plan
-Member ID: M-428233
-Member name: Omar Hughes
+Member ID: M-397653
+Member name: Grace Novak
 
 Coverage start date: 2026-01-01
 Coverage end date: 2026-12-31

@@ -1,9 +1,9 @@
 PLAN SCHEDULE
 
-Plan ID: HP-SILVER-2026
-Plan name: Silver Health Plan
-Member ID: M-563747
-Member name: Maria Ivanova
+Plan ID: HP-BRONZE-2026
+Plan name: Bronze Health Plan
+Member ID: M-963761
+Member name: Fatima Reyes
 
 Coverage start date: 2026-01-01
 Coverage end date: 2026-12-31

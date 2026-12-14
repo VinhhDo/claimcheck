@@ -1,16 +1,16 @@
 MEMBER REIMBURSEMENT CLAIM FORM
 
-Plan ID: HP-SILVER-2026
-Member ID: M-718831
-Member name: Sofia Foster
-Date of birth: 1983-12-20
+Plan ID: HP-BRONZE-2026
+Member ID: M-649679
+Member name: Laura Costa
+Date of birth: June 19, 1993
 Patient relationship to member: Self
-Address: 140 Lake Drive, Springfield, MA 01103
+Address: 58 Pine Street, Providence, RI 02903
 
-Provider name: Harbor View Physicians
-Dates of service: 2025-12-22 to 2026-01-11
-Total amount claimed: 1,160.00 USD
+Provider name: Summit Orthopedics
+Dates of service: November 1, 2026 to November 16, 2026
+Total amount claimed: $430.00
 Itemized bill attached: Yes
 
-Member signature: Sofia Foster
-Date signed: 2026-01-16
+Member signature: Laura Costa
+Date signed: November 18, 2026

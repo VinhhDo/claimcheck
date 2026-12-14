@@ -1,17 +1,16 @@
-GREENFIELD FAMILY PRACTICE
+HILLCREST CARE CLINIC
 Itemized Statement
 
-Invoice number: GFP-2026-9056
-Patient: Thomas Hughes
-Date of birth: 04/13/1954
+Invoice number: HCC-2026-8892
+Patient: Laura Rossi
+Date of birth: 09/19/1967
 
 Line  Date        Service                                        Amount
-1     10 Apr 2026 MRI of right knee, without contrast            $665.00
-2     13 Apr 2026 Office visit, follow-up                        $125.00
-3     16 Apr 2026 Office visit, follow-up                        $95.00
-4     16 Apr 2026 MRI of lumbar spine, without contrast          $1,090.00
-5     25 Apr 2026 Pair of forearm crutches                       $70.00
+1     22 Feb 2026 Throat swab culture                            $55.00
+2     25 Feb 2026 Office visit, evaluation of lower back pain    $175.00
+3     01 Mar 2026 Cardiology office visit, physician referral    $190.00
+4     03 Mar 2026 Physiotherapy session, therapeutic exercise    $110.00
 
-Total charges: $2,045.00
-Paid by patient: $2,045.00
+Total charges: $530.00
+Paid by patient: $530.00
 Balance due: $0.00

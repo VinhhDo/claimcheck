@@ -1,16 +1,16 @@
 MEMBER REIMBURSEMENT CLAIM FORM
 
 Plan ID: HP-GOLD-2026
-Member ID: M-619075
-Member name: Fatima Rossi
-Date of birth: 1954-06-11
+Member ID: M-627619
+Member name: Laura Bennett
+Date of birth: 1967-07-10
 Patient relationship to member: Self
-Address: 19 Elm Street, Springfield, MA 01103
+Address: 145 Cedar Lane, Springfield, MA 01103
 
-Provider name:
+Provider name: Riverside Medical Group
 Dates of service: 2026-05-11 to 2026-05-25
-Total amount claimed: $1,315.00
+Total amount claimed: $1,030.00
 Itemized bill attached: Yes
 
-Member signature: Fatima Rossi
-Date signed: 2026-06-04
+Member signature: Laura Bennett
+Date signed: 2026-05-29

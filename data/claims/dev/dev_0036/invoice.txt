@@ -1,16 +1,17 @@
-GREENFIELD FAMILY PRACTICE
+RIVERSIDE MEDICAL GROUP
 Itemized Statement
 
-Invoice number: GFP-2026-8933
-Patient: Priya Hughes
-Date of birth: 06/06/1972
+Invoice number: RMG-2026-5010
+Patient: Mei Patel
+Date of birth: 04/11/2000
 
 Line  Date        Service                                        Amount
-1     23 Mar 2026 CT scan of chest, without contrast             $560.00
-2     31 Mar 2026 Office visit, evaluation of right knee pain    $150.00
-3     01 Apr 2026 Office visit, evaluation of lower back pain    $185.00
-4     01 Apr 2026 Physiotherapy session, manual therapy          $105.00
+1     2026-05-15  Physiotherapy session, therapeutic exercise    $120.00
+2     2026-05-15  Physiotherapy with electrical stimulation      $120.00
+3     2026-05-19  MRI of right knee, without contrast            $615.00
+4     2026-05-21  Physiotherapy session, 45 minutes              $135.00
+5     2026-05-23  Telehealth visit by video, follow-up           $110.00
 
-Total charges: $1,000.00
-Paid by patient: $1,000.00
+Total charges: $1,100.00
+Paid by patient: $1,100.00
 Balance due: $0.00

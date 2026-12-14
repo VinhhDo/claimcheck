@@ -1,9 +1,9 @@
 PLAN SCHEDULE
 
-Plan ID: HP-BRONZE-2026
-Plan name: Bronze Health Plan
-Member ID: M-510679
-Member name: Omar Hughes
+Plan ID: HP-SILVER-2026
+Plan name: Silver Health Plan
+Member ID: M-125963
+Member name: Fatima Costa
 
 Coverage start date: 2026-01-01
 Coverage end date: 2026-12-31
