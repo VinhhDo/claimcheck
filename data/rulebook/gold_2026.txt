@@ -1,0 +1,286 @@
+# ClaimCheck synthetic coverage rulebook, 2026
+# Course corpus. All clauses are fictional.
+# One rulebook for all three plans: HP-GOLD-2026, HP-SILVER-2026 and HP-BRONZE-2026.
+# The yearly limits of a plan are in its plan schedule, not in this rulebook.
+#
+# Format: ### <clause_id> | <family>
+#   The family is a section name: the kind of service. The four families with
+#   a plan limit use the exact labels of the plan schedule.
+#   A header carries no verdict. What a clause decides is in its text only.
+#
+# Reading rules. They are part of the rulebook and are given to the judge in
+# every setup.
+# 1. Judge each invoice line from the words of that line only.
+# 2. A clause that names the service more specifically overrides a more
+#    general clause.
+# 3. A clause that excludes a service because of its purpose (for example a
+#    cosmetic purpose, sport, or a test that an employer requires) applies
+#    only when the line states that purpose. A line that states no purpose is
+#    read as medical care.
+# 4. If the line does not state a fact that a clause needs, or it fits two
+#    clauses with different outcomes and lacks the detail that separates them,
+#    the answer is UNCLEAR.
+# 5. If no clause covers the service on the line and no clause excludes it,
+#    the answer is UNCLEAR. A service is not covered because the rulebook is
+#    silent about it.
+# 6. Dates, totals and plan limits are checked by code and are not part of the
+#    judgment. A clause about a yearly limit of the plan schedule is never the
+#    basis of the judgment on one line.
+#
+# Clause IDs are fixed. A new clause gets the next free number.
+
+### C-001 | Office visits
+An office visit with a physician for the evaluation of a symptom, an illness
+or an injury is covered. A follow-up office visit for the same problem is
+covered as well.
+
+### C-002 | Office visits
+A telehealth visit by video with a physician is covered on the same terms as
+a visit in the office. This applies to a first visit and to a follow-up
+visit.
+
+### C-003 | Office visits
+An office visit to discuss the results of an MRI, a CT scan or a laboratory
+test with the physician is covered as a follow-up visit.
+
+### C-004 | Office visits
+An office visit with a specialist is covered only when the invoice line
+states that a physician referred the member. A line that states the visit was
+self-referred does not meet this condition.
+
+### C-005 | Office visits
+An extended office visit is covered only when the invoice line states a
+length of 40 minutes or more. A line that states a length of less than 40
+minutes does not meet this condition.
+
+### C-006 | Office visits
+A consultation by telephone, by e-mail or by text message is excluded. It is
+not a telehealth visit by video and it is not an office visit.
+
+### C-007 | Office visits
+An office visit or a consultation for cosmetic purposes is excluded. Examples
+are advice on wrinkle treatment, on hair removal or on cosmetic surgery.
+
+### C-008 | Office visits
+An office visit whose only purpose is a form or a certificate is excluded.
+Examples are a fitness-to-work certificate, a school sports form and a travel
+health certificate.
+
+### C-009 | Imaging (MRI, CT)
+An MRI without contrast of a named body region is covered. Examples of a body
+region are the knee, the shoulder, the brain and the lumbar spine.
+
+### C-010 | Imaging (MRI, CT)
+A CT scan without contrast of a named body region is covered. Examples of a
+body region are the chest, the abdomen and the head.
+
+### C-011 | Imaging (MRI, CT)
+An open MRI without contrast of a named body region is covered. An open MRI
+uses an open scanner in place of a closed tunnel.
+
+### C-012 | Imaging (MRI, CT)
+An MRI or a CT scan with contrast is covered only when the invoice line
+states that prior authorization was approved. A line that states the
+authorization was denied or was not requested does not meet this condition.
+
+### C-013 | Imaging (MRI, CT)
+A low-dose CT scan for lung cancer screening is covered only when the invoice
+line states an age from 50 to 80 years. A line that states an age under 50 or
+over 80 does not meet this condition.
+
+### C-014 | Imaging (MRI, CT)
+Sedation for an MRI or a CT scan is covered only when the invoice line states
+that a physician ordered the sedation. A line that states the sedation was
+given at the patient's request does not meet this condition.
+
+### C-015 | Imaging (MRI, CT)
+A whole-body MRI and a whole-body CT scan are excluded, including when they
+are sold as a health screening package.
+
+### C-016 | Imaging (MRI, CT)
+An MRI or a CT scan for a purpose other than medical care is excluded.
+Examples are a sports clearance, a pre-employment check and an examination
+for another insurer.
+
+### C-017 | Imaging (MRI, CT)
+CT calcium scoring of the heart is excluded, with or without contrast. This
+clause applies even though the heart is a named body region.
+
+### C-018 | Imaging (MRI, CT)
+The plan schedule states a yearly maximum for imaging (MRI, CT). The maximum
+applies to the total of all MRI and CT charges of a calendar year. It does
+not decide whether a single scan is a covered service.
+
+### C-019 | Physiotherapy
+A physiotherapy session of therapeutic exercise or manual therapy is covered.
+Manual therapy includes joint mobilization and the therapeutic massage of an
+injured muscle.
+
+### C-020 | Physiotherapy
+The initial physiotherapy assessment is covered. In this assessment the
+physiotherapist examines the patient, records the problem and sets the
+treatment plan.
+
+### C-021 | Physiotherapy
+Electrotherapy, therapeutic ultrasound, and heat therapy or cold therapy that
+are given as part of a physiotherapy session are covered.
+
+### C-022 | Physiotherapy
+A physiotherapy home visit is covered only when the invoice line states that
+the patient is housebound. A line that states the home visit was for
+convenience does not meet this condition.
+
+### C-023 | Physiotherapy
+Aquatic physiotherapy in a pool is covered only when the invoice line states
+that a physician prescribed it. A line that states it was not prescribed does
+not meet this condition.
+
+### C-024 | Physiotherapy
+A physiotherapy session billed with a length in minutes is covered only when
+that length is 60 minutes or less, whatever the treatment given in the
+session. A line that states a length of more than 60 minutes does not meet
+this condition.
+
+### C-025 | Physiotherapy
+Physiotherapy given to a group is excluded. Examples are a group exercise
+class, a back school and a group pool class.
+
+### C-026 | Physiotherapy
+Physiotherapy billed as general fitness training, athletic conditioning or
+sports performance training is excluded, because it is training and not
+treatment.
+
+### C-027 | Physiotherapy
+Massage for relaxation or wellness is excluded, including spa massage and
+aromatherapy massage. This applies even when a physiotherapist gives the
+massage.
+
+### C-028 | Physiotherapy
+The plan schedule states a yearly number of physiotherapy sessions. The
+number applies to all physiotherapy sessions of a calendar year taken
+together. It does not decide whether a single session is a covered service.
+
+### C-029 | Durable medical equipment (braces, crutches)
+A hinged brace or a rigid brace for the knee, the ankle or the wrist is
+covered. Such a brace has hinges or rigid stays that hold the joint.
+
+### C-030 | Durable medical equipment (braces, crutches)
+Crutches are covered. This includes forearm crutches and underarm crutches,
+whether they are supplied as a pair or as a single crutch.
+
+### C-031 | Durable medical equipment (braces, crutches)
+The fitting and the adjustment of a brace or of crutches are covered,
+including a later adjustment of the same item.
+
+### C-032 | Durable medical equipment (braces, crutches)
+A custom-made brace is covered only when the invoice line states that the
+brace was prescribed. A line that states the brace was bought without a
+prescription does not meet this condition.
+
+### C-033 | Durable medical equipment (braces, crutches)
+The rental of crutches is covered only when the invoice line states a rental
+period of 12 weeks or less. A line that states a rental period of more than
+12 weeks does not meet this condition.
+
+### C-034 | Durable medical equipment (braces, crutches)
+A replacement brace is covered only when the invoice line states that the
+earlier brace was broken or outgrown. A line that states the earlier brace
+was lost does not meet this condition.
+
+### C-035 | Durable medical equipment (braces, crutches)
+An elastic sleeve, a compression sleeve and a soft support or soft brace
+without hinges or rigid stays are excluded. They do not hold the joint the
+way a hinged or rigid brace does.
+
+### C-036 | Durable medical equipment (braces, crutches)
+A brace bought for sports performance or to prevent injury during sport is
+excluded, even when the brace is hinged or rigid.
+
+### C-037 | Durable medical equipment (braces, crutches)
+Consumer wellness and comfort products are excluded. Examples are a fitness
+tracker, a posture corrector, a massage device, a heating pad and an
+orthopedic pillow.
+
+### C-038 | Durable medical equipment (braces, crutches)
+The plan schedule states a yearly maximum for durable medical equipment
+(braces, crutches). The maximum applies to the total of all brace and crutch
+charges of a calendar year. It does not decide whether a single item is a
+covered service.
+
+### C-039 | Laboratory
+Blood tests and urine tests are covered. Examples are a complete blood count,
+a basic metabolic panel, a lipid panel and a urinalysis.
+
+### C-040 | Laboratory
+A culture test for infection is covered. Examples are a throat swab culture,
+a wound swab culture and a urine culture.
+
+### C-041 | Laboratory
+A genetic test is covered only when the invoice line states that a physician
+ordered it. A line that states the member ordered the test does not meet this
+condition.
+
+### C-042 | Laboratory
+A DNA test for ancestry or family origins and a paternity test are excluded.
+They are not genetic tests for medical care.
+
+### C-043 | Laboratory
+A laboratory test required by an employer, a court, a visa office or a sports
+body is excluded. An example is a drug screen for employment.
+
+### C-044 | Pharmacy and supplies
+A prescription medicine is covered, whatever its strength and quantity.
+Examples are a pain reliever on prescription and an antibiotic on
+prescription.
+
+### C-045 | Pharmacy and supplies
+Wound care supplies are covered. Examples are sterile wound dressings, gauze,
+adhesive bandages and wound closure strips, sold singly or in packs.
+
+### C-046 | Pharmacy and supplies
+A brand-name prescription medicine is covered only when the invoice line
+states that no generic version is available. A line that states a generic
+version is available does not meet this condition.
+
+### C-047 | Pharmacy and supplies
+Vitamins, minerals and dietary supplements are excluded, including when a
+physician recommends them. Examples are vitamin D tablets, iron tablets and
+protein powder.
+
+### C-048 | Pharmacy and supplies
+Medicines sold without a prescription are excluded. Examples are an
+over-the-counter pain reliever, cough syrup, an antacid and an allergy
+tablet.
+
+### C-049 | General exclusions
+A fee for a missed appointment or for an appointment cancelled late is
+excluded. The plan covers services that were given, not appointments that did
+not take place.
+
+### C-050 | General exclusions
+Administrative fees are excluded. Examples are a fee for a copy of medical
+records, for completing an insurance form or for writing a medical report.
+
+### C-051 | General exclusions
+Cosmetic procedures, which change appearance and do not treat an illness or
+an injury, are excluded. Examples are wrinkle injections, laser hair removal,
+teeth whitening and cosmetic surgery.
+
+### C-052 | General exclusions
+Experimental and investigational treatments are excluded. Examples are a stem
+cell injection, a platelet-rich plasma injection and any treatment given as
+part of a clinical trial.
+
+### C-053 | General exclusions
+Alternative and complementary therapies are excluded, whoever provides them.
+Examples are acupuncture, homeopathy, naturopathy, reflexology, reiki, cupping
+and herbal medicine.
+
+### C-054 | General exclusions
+Travel and accommodation costs are excluded. Examples are mileage, a parking
+fee, a taxi fare and a hotel stay connected with treatment.
+
+### C-055 | General exclusions
+Charges that are not for medical care are excluded. Examples are a late
+payment charge, interest on an unpaid bill, a guest meal and general
+merchandise.

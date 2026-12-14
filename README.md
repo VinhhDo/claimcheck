@@ -45,7 +45,9 @@ app/
 scripts/            command-line entry points
 data/
   sample_claim/     one hand-written example claim
-  rulebook/         synthetic rulebook, 50-60 clauses               (Role 3)
+  rulebook/         synthetic rulebook, 55 clauses                  (Role 1)
+  answer_key/       service table: the right answer for every invoice
+                    line; the pipeline never reads it               (Role 1)
   claims/dev/       40 dev claims + answers.jsonl                   (Role 1)
   claims/test/      80 test claims, kept out of git until the freeze (Role 1)
   attacks/          injection-attack variants                       (Role 3)
