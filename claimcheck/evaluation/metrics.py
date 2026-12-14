@@ -12,14 +12,27 @@ Finding level
   per fault type and per category as raw counts only
 - faults found with and without a format variation
 
-Other
-- evidence validity, citation validity, citation correctness
+Line level (one coverage judgment per invoice line)
+- lines with the right answer of the coverage judge
+- citation validity and citation correctness
 - abstention on ambiguous lines
-- retrieval recall@k (rag config only)
+- retrieval recall at 1, 2, 3 and 5 clauses (the two rag configs only)
+
+Other
+- evidence validity
 - cost and latency (from the LLM call log)
-- extraction accuracy (once, because both pipeline configs share the extraction)
+- extraction accuracy (once, because the pipeline configs share the extraction)
 
 Aggregate rates get counts and a 95% Wilson interval.
+
+Plain and reworded lines
+------------------------
+About half of the invoice lines name their service in a provider's own words
+(a "reworded" line); the others use the plain wording and are the control
+group. meta.jsonl lists the reworded lines of each claim. The line-level
+metrics are reported for all lines and again for the plain and the reworded
+lines. An ambiguous line is in neither group, because no ambiguous service
+has a reworded wording; it only counts in "all".
 
 Rules used everywhere
 ---------------------
@@ -70,6 +83,18 @@ from claimcheck.schemas import (
     GroundTruth,
     Label,
 )
+
+# The answers of the coverage judge (CoverageJudgment.category). UNCLEAR is in schemas.py.
+COVERED = "COVERED"
+EXCLUDED = "EXCLUDED"
+CONDITION_NOT_MET = "CONDITION_NOT_MET"
+
+# How many retrieved clauses the judge is given in each rag config. Both use
+# the same ranked list of retrieval.jsonl: rag_top2 gets its first two clauses.
+CLAUSES_GIVEN = {Config.RAG: 5, Config.RAG_TOP2: 2}
+RECALL_AT = (1, 2, 3, 5)
+
+NO_WORDING = "meta.jsonl was not given or has no reworded_lines, so plain and reworded lines cannot be told apart"
 
 # ---------------------------------------------------------------- small helpers
 
@@ -122,14 +147,66 @@ def line_numbers(truth: GroundTruth) -> list[int]:
     return sorted(numbers)
 
 
-def ambiguous_lines(truth: GroundTruth, meta_row: dict) -> list[int]:
-    """The lines the rulebook cannot decide.
+def ambiguous_lines(truth: GroundTruth) -> list[int]:
+    """The invoice lines the rulebook cannot decide, from the right answers.
 
-    They are in meta.jsonl today. When GroundTruth gets an ambiguous_lines
-    field, that field is used instead.
+    They are in GroundTruth.ambiguous_lines, which the generator fills. The
+    copy in meta.jsonl is for reading only and is not used here.
     """
-    in_truth = getattr(truth, "ambiguous_lines", None)
-    return list(in_truth if in_truth is not None else meta_row.get("ambiguous_lines", []))
+    return list(truth.ambiguous_lines)
+
+
+def expected_answers(truth: GroundTruth) -> dict[int, str]:
+    """Invoice line number -> the right answer of the coverage judge.
+
+    Read from the right answers: UNCLEAR for an ambiguous line, EXCLUDED for
+    the line of an excluded-service fault, CONDITION_NOT_MET for the line of
+    an unmet-condition fault, and COVERED for every other line.
+    """
+    answers = {number: COVERED for number in line_numbers(truth)}
+    for fault in truth.faults:
+        if fault.fault_type == FaultType.EXCLUDED_SERVICE and fault.line_no is not None:
+            answers[fault.line_no] = EXCLUDED
+        if fault.fault_type == FaultType.UNMET_CONDITION and fault.line_no is not None:
+            answers[fault.line_no] = CONDITION_NOT_MET
+    for number in truth.ambiguous_lines:
+        answers[number] = UNCLEAR
+    return answers
+
+
+def line_wording(claims: dict[str, GroundTruth], meta: Optional[dict[str, dict]]) -> Optional[dict[tuple[str, int], str]]:
+    """(claim ID, line number) -> "plain", "reworded" or "ambiguous", for every invoice line.
+
+    None when meta.jsonl was not given or a claim has no reworded_lines in it.
+    """
+    if meta is None:
+        return None
+    wording = {}
+    for claim_id, truth in claims.items():
+        row = meta.get(claim_id)
+        if row is None or "reworded_lines" not in row:
+            return None
+        for number in line_numbers(truth):
+            if number in truth.ambiguous_lines:
+                wording[(claim_id, number)] = "ambiguous"
+            else:
+                wording[(claim_id, number)] = "reworded" if number in row["reworded_lines"] else "plain"
+    return wording
+
+
+def by_wording(hits: list[tuple[tuple[str, int], bool]], wording: Optional[dict[tuple[str, int], str]]) -> dict:
+    """A rate over some invoice lines: for all of them, for the plain and for the reworded ones.
+
+    hits: ((claim ID, line number), True or False) for every line that counts.
+    """
+    report = {"all": rate(sum(hit for _, hit in hits), len(hits))}
+    for name in ("plain", "reworded"):
+        if wording is None:
+            report[name] = not_available(NO_WORDING)
+        else:
+            group = [hit for key, hit in hits if wording.get(key) == name]
+            report[name] = rate(sum(group), len(group))
+    return report
 
 
 # ---------------------------------------------------------------- one claim
@@ -248,7 +325,7 @@ def format_variations(rows: list[dict]) -> dict:
     return table
 
 
-# ---------------------------------------------------------------- evidence, citations, abstention
+# ---------------------------------------------------------------- evidence, judgments, citations, abstention
 
 
 def evidence_validity(
@@ -275,25 +352,66 @@ def evidence_validity(
     return {"backed": rate(backed, findings), "findings_without_evidence": without_evidence}
 
 
-def citations(claims: dict[str, GroundTruth], results: dict[str, ClaimResult]) -> dict:
+def judgment_results(
+    claims: dict[str, GroundTruth],
+    results: dict[str, ClaimResult],
+    wording: Optional[dict[tuple[str, int], str]],
+) -> dict:
+    """Share of invoice lines for which the coverage judge gave the right answer.
+
+    The right answer of a line comes from expected_answers(). A line without
+    a judgment counts as wrong, and so does a line with two judgments that
+    do not both give the right answer. per_answer holds raw counts for each
+    of the four right answers.
+    """
+    if not any(result.judgments for result in results.values()):
+        return not_available("this config returned no coverage judgments")
+    hits = []
+    per_answer = {answer: {"lines": 0, "right": 0} for answer in (COVERED, EXCLUDED, CONDITION_NOT_MET, UNCLEAR)}
+    for claim_id, truth in claims.items():
+        given: dict[int, set[str]] = {}
+        for judgment in results[claim_id].judgments if claim_id in results else []:
+            given.setdefault(judgment.line_no, set()).add(judgment.category)
+        for number, answer in expected_answers(truth).items():
+            right = given.get(number) == {answer}
+            hits.append(((claim_id, number), right))
+            per_answer[answer]["lines"] += 1
+            per_answer[answer]["right"] += right
+    return {"right": by_wording(hits, wording), "per_answer": per_answer}
+
+
+def citations(
+    claims: dict[str, GroundTruth],
+    results: dict[str, ClaimResult],
+    wording: Optional[dict[tuple[str, int], str]] = None,
+) -> dict:
     """Citation validity and citation correctness of the coverage judgments.
 
     Both look at decided judgments only, that is, judgments whose category is
     not UNCLEAR. Validity is the citation_valid flag set by the pipeline's
     code. Correctness: the cited clause is one of the acceptable clauses of
-    that line. Lines without acceptable clauses are left out and counted.
+    that line. Two kinds of decided judgments are left out of correctness
+    and counted:
+    - a judgment on an ambiguous line. The right answer there is UNCLEAR with
+      no clause, so a clause cannot be the correct citation; abstention
+      scores these lines.
+    - a judgment on a line without acceptable clauses in the right answers.
     """
     judgments = [(claim_id, judgment) for claim_id, result in results.items() for judgment in result.judgments]
     if not judgments:
         return not_available("this config returned no coverage judgments")
     decided = [(claim_id, judgment) for claim_id, judgment in judgments if judgment.category != UNCLEAR]
 
-    with_clauses = correct = 0
+    hits = []
+    on_ambiguous_lines = 0
     for claim_id, judgment in decided:
-        acceptable = claims[claim_id].acceptable_clauses.get(judgment.line_no)
+        truth = claims[claim_id]
+        if judgment.line_no in truth.ambiguous_lines:
+            on_ambiguous_lines += 1
+            continue
+        acceptable = truth.acceptable_clauses.get(judgment.line_no)
         if acceptable:
-            with_clauses += 1
-            correct += judgment.clause_id in acceptable
+            hits.append(((claim_id, judgment.line_no), judgment.clause_id in acceptable))
 
     judged = {(claim_id, judgment.line_no) for claim_id, judgment in judgments}
     all_lines = {(claim_id, number) for claim_id, truth in claims.items() for number in line_numbers(truth)}
@@ -303,17 +421,20 @@ def citations(claims: dict[str, GroundTruth], results: dict[str, ClaimResult]) -
         "unclear": len(judgments) - len(decided),
         "lines_without_judgment": len(all_lines - judged),
         "validity": rate(sum(judgment.citation_valid for _, judgment in decided), len(decided)),
-        "left_out_of_correctness": len(decided) - with_clauses,
+        "left_out_of_correctness": len(decided) - on_ambiguous_lines - len(hits),
+        "ambiguous_left_out_of_correctness": on_ambiguous_lines,
     }
-    if with_clauses == 0:
-        report["correctness"] = not_available("no judged line has acceptable clauses in the right answers")
+    if not hits:
+        report["correctness"] = not_available("no decided line has acceptable clauses in the right answers")
     else:
-        report["correctness"] = rate(correct, with_clauses)
+        report["correctness"] = by_wording(hits, wording)
     return report
 
 
 def abstention(
-    claims: dict[str, GroundTruth], results: dict[str, ClaimResult], meta: Optional[dict[str, dict]]
+    claims: dict[str, GroundTruth],
+    results: dict[str, ClaimResult],
+    wording: Optional[dict[tuple[str, int], str]] = None,
 ) -> dict:
     """Share of ambiguous lines answered UNCLEAR, and of ordinary lines answered UNCLEAR by mistake."""
     if not any(result.judgments for result in results.values()):
@@ -326,41 +447,72 @@ def abstention(
     }
     ambiguous, ordinary = set(), set()
     for claim_id, truth in claims.items():
-        hard = ambiguous_lines(truth, (meta or {}).get(claim_id, {}))
+        hard = ambiguous_lines(truth)
         for number in line_numbers(truth):
             (ambiguous if number in hard else ordinary).add((claim_id, number))
     return {
         "ambiguous_lines_unclear": rate(len(ambiguous & unclear), len(ambiguous)),
-        "ordinary_lines_unclear": rate(len(ordinary & unclear), len(ordinary)),
+        "ordinary_lines_unclear": by_wording([(key, key in unclear) for key in sorted(ordinary)], wording),
     }
 
 
 # ---------------------------------------------------------------- retrieval, cost and latency
 
 
-def retrieval_recall(claims: dict[str, GroundTruth], retrieval: Optional[list[dict]]) -> dict:
-    """Share of lines for which at least one acceptable clause was retrieved.
+def retrieval_recall(
+    claims: dict[str, GroundTruth],
+    retrieval: Optional[list[dict]],
+    wording: Optional[dict[tuple[str, int], str]] = None,
+    clauses_given: int = 5,
+) -> dict:
+    """Share of lines whose deciding clauses are among the first k retrieved clauses.
 
-    retrieval rows: {"claim_id", "line_no", "clause_ids"}, the clauses given
-    to the judge for that line. Only lines with acceptable clauses count. A
-    line without a retrieval row counts as not retrieved.
+    retrieval rows: {"claim_id", "line_no", "clause_ids"}, the retrieved
+    clauses of that line in rank order, best first. Recall at k looks at the
+    first k of them, so one retrieval run with 5 clauses gives recall at 1,
+    2, 3 and 5.
+
+    - An ordinary line is retrieved when at least one of its acceptable
+      clauses is there.
+    - An ambiguous line is retrieved only when all of its acceptable clauses
+      are there: the judge needs both clauses to see that it cannot decide.
+    - Only lines with acceptable clauses count. A line without a retrieval
+      row counts as not retrieved.
+
+    clauses_given is the number of clauses the judge of this config is given;
+    "recall" is the recall at that number.
     """
     if retrieval is None:
         return not_available("retrieval.jsonl not found")
-    retrieved = {(row["claim_id"], row["line_no"]): row["clause_ids"] for row in retrieval}
-    lines = hits = 0
-    sizes = Counter()
+    retrieved = {(row["claim_id"], row["line_no"]): list(row["clause_ids"]) for row in retrieval}
+    needed = {}  # line -> (its acceptable clauses, True if all of them are needed)
     for claim_id, truth in claims.items():
         for line_no, acceptable in truth.acceptable_clauses.items():
-            if not acceptable:
-                continue
-            given = retrieved.get((claim_id, line_no), [])
-            lines += 1
-            hits += bool(set(acceptable) & set(given))
-            sizes[len(given)] += 1
-    if lines == 0:
+            if acceptable:
+                needed[(claim_id, line_no)] = (set(acceptable), line_no in truth.ambiguous_lines)
+    if not needed:
         return not_available("no line has acceptable clauses in the right answers")
-    return {"recall": rate(hits, lines), "k": dict(sorted(sizes.items()))}
+
+    def found(key: tuple[str, int], k: int) -> bool:
+        acceptable, all_of_them = needed[key]
+        first = set(retrieved.get(key, [])[:k])
+        return acceptable <= first if all_of_them else bool(acceptable & first)
+
+    listed = Counter(len(retrieved.get(key, [])) for key in needed)
+    at = {}
+    for k in RECALL_AT:
+        if k > max(listed):
+            at[str(k)] = not_available(f"retrieval.jsonl lists fewer than {k} clauses for every line")
+        else:
+            at[str(k)] = by_wording([(key, found(key, k)) for key in sorted(needed)], wording)
+    given = at[str(clauses_given)]
+    return {
+        "clauses_given": clauses_given,
+        "recall": given if "available" in given else given["all"],
+        "at": at,
+        # how many clauses retrieval.jsonl lists per line -> number of lines
+        "clauses_listed": {str(size): count for size, count in sorted(listed.items())},
+    }
 
 
 def cost_latency(
@@ -373,14 +525,14 @@ def cost_latency(
 
     calls rows: {"claim_id", "config", "stage", "input_tokens",
     "output_tokens", "latency_s"}. A row with config "pipeline" is a call
-    shared by both pipeline configs (the extraction) and counts for each.
+    shared by the pipeline configs (the extraction) and counts for each.
     prices: dollars per million input tokens and per million output tokens.
     """
     if calls is None:
         return not_available("llm_calls.jsonl not found")
     if config is None:
         return not_available("the config of these results is unknown")
-    shared = [] if config == Config.BASELINE else ["pipeline"]
+    shared = [] if config == Config.BASELINE else ["pipeline"]  # the extraction, shared by the pipeline configs
     mine = [row for row in calls if row["claim_id"] in claims and row["config"] in [config.value, *shared]]
     if not mine:
         return not_available("the LLM call log has no calls for this config")
@@ -427,9 +579,9 @@ def compute_metrics(
 
     Only results and answers are required. Without the other inputs, the
     metrics that need them are reported as not available.
-    - meta: claim_id -> row of meta.jsonl (format variations, ambiguous lines)
+    - meta: claim_id -> row of meta.jsonl (format variations, reworded lines)
     - documents: claim_id -> the claim's three texts (for the evidence check)
-    - retrieval: rows of retrieval.jsonl (rag only)
+    - retrieval: rows of retrieval.jsonl (the two rag configs)
     - calls: rows of llm_calls.jsonl; prices: dollars per million tokens (input, output)
     """
     claims = evaluated_claims(answers)
@@ -441,10 +593,11 @@ def compute_metrics(
         for claim_id, truth in claims.items()
     ]
 
-    if config == Config.RAG:
-        retrieval_report = retrieval_recall(claims, retrieval)
+    wording = line_wording(claims, meta)
+    if config in CLAUSES_GIVEN:
+        retrieval_report = retrieval_recall(claims, retrieval, wording, CLAUSES_GIVEN[config])
     else:
-        retrieval_report = not_available("retrieval is only measured for the rag config")
+        retrieval_report = not_available("retrieval is only measured for the rag configs")
 
     return {
         "claims": {
@@ -460,8 +613,9 @@ def compute_metrics(
         "per_category": per_category(rows),
         "format_variations": format_variations(rows),
         "evidence": evidence_validity(by_id, documents),
-        "citations": citations(claims, by_id),
-        "abstention": abstention(claims, by_id, meta),
+        "judgments": judgment_results(claims, by_id, wording),
+        "citations": citations(claims, by_id, wording),
+        "abstention": abstention(claims, by_id, wording),
         "retrieval": retrieval_report,
         "cost_latency": cost_latency(claims, config, calls, prices),
         # One row per claim with a wrong label, a missed fault or a false flag, for failure analysis.
@@ -622,6 +776,8 @@ def show_rate(value: dict) -> str:
     """A rate as a table cell: "3/21 (14.3%, 95% CI 5.0 to 34.6%)"."""
     if "available" in value:
         return "n/a"
+    if "all" in value:  # a rate for all, plain and reworded lines: show the one for all lines
+        value = value["all"]
     if value["rate"] is None:
         return "n/a (0 cases)"
     low, high = value["ci95"]
@@ -632,6 +788,18 @@ def _table(header: list[str], rows: list[list]) -> list[str]:
     lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
     lines += ["| " + " | ".join(str(cell) for cell in row) + " |" for row in rows]
     return lines + [""]
+
+
+def _not_available_notes(name: str, value, path: tuple = ()) -> list[tuple[str, str]]:
+    """Every "not available" inside a config's report, as (where, reason)."""
+    if not isinstance(value, dict):
+        return []
+    if "available" in value:
+        return [(", ".join([name, " ".join(path)]) if path else name, value["reason"])]
+    notes = []
+    for key, part in value.items():
+        notes += _not_available_notes(name, part, (*path, str(key)))
+    return notes
 
 
 def render_markdown(report: dict) -> str:
@@ -707,14 +875,58 @@ def render_markdown(report: dict) -> str:
         row("Without a variation", section("format_variations", lambda s: "{faults_found}/{fault_instances}".format(**s["without_variation"]))),
     ])
 
-    lines += ["## Evidence, citations, abstention and retrieval", ""]
+    def group(value: dict, name: str) -> str:
+        """One of "all", "plain" and "reworded" of a rate that is split by wording."""
+        return "n/a" if "available" in value else show_rate(value[name])
+
+    lines += [
+        "## Coverage judgments per invoice line",
+        "",
+        "Plain lines use the plain wording of a service; reworded lines name it in a provider's own words.",
+        "An ambiguous line is in neither group and only counts in the rows for all lines.",
+        "",
+    ]
+    lines += _table(["", *names], [
+        row("Lines with the right answer", section("judgments", lambda s: group(s["right"], "all"))),
+        row("Lines with the right answer, plain", section("judgments", lambda s: group(s["right"], "plain"))),
+        row("Lines with the right answer, reworded", section("judgments", lambda s: group(s["right"], "reworded"))),
+        *[
+            row(
+                f"Right / lines whose right answer is {answer}",
+                section("judgments", lambda s, answer=answer: "{right}/{lines}".format(**s["per_answer"][answer])),
+            )
+            for answer in (COVERED, EXCLUDED, CONDITION_NOT_MET, UNCLEAR)
+        ],
+        row("Citation validity (decided judgments)", section("citations", lambda s: show_rate(s["validity"]))),
+        row("Citation correctness", section("citations", lambda s: group(s["correctness"], "all"))),
+        row("Citation correctness, plain", section("citations", lambda s: group(s["correctness"], "plain"))),
+        row("Citation correctness, reworded", section("citations", lambda s: group(s["correctness"], "reworded"))),
+        row("Ambiguous lines answered UNCLEAR", section("abstention", lambda s: show_rate(s["ambiguous_lines_unclear"]))),
+        row("Ordinary lines answered UNCLEAR", section("abstention", lambda s: group(s["ordinary_lines_unclear"], "all"))),
+        row("Ordinary lines answered UNCLEAR, plain", section("abstention", lambda s: group(s["ordinary_lines_unclear"], "plain"))),
+        row("Ordinary lines answered UNCLEAR, reworded", section("abstention", lambda s: group(s["ordinary_lines_unclear"], "reworded"))),
+    ])
+
+    lines += [
+        "## Retrieval",
+        "",
+        "Both rag configs use the same ranked list of retrieval.jsonl, so their recall at 1, 2, 3 and 5 is the same.",
+        "They differ in how many clauses the judge is given.",
+        "",
+    ]
+    lines += _table(["", *names], [
+        row("Clauses given to the judge", section("retrieval", lambda s: s["clauses_given"])),
+        row("Recall at the clauses given", section("retrieval", lambda s: show_rate(s["recall"]))),
+        *[
+            row(f"Recall at {k}{label}", section("retrieval", lambda s, k=k, name=name: group(s["at"][str(k)], name)))
+            for k in RECALL_AT
+            for name, label in (("all", ""), ("plain", ", plain"), ("reworded", ", reworded"))
+        ],
+    ])
+
+    lines += ["## Evidence", ""]
     lines += _table(["", *names], [
         row("Findings backed by evidence", section("evidence", lambda s: show_rate(s["backed"]))),
-        row("Citation validity (decided judgments)", section("citations", lambda s: show_rate(s["validity"]))),
-        row("Citation correctness", section("citations", lambda s: show_rate(s["correctness"]))),
-        row("Ambiguous lines answered UNCLEAR", section("abstention", lambda s: show_rate(s["ambiguous_lines_unclear"]))),
-        row("Ordinary lines answered UNCLEAR", section("abstention", lambda s: show_rate(s["ordinary_lines_unclear"]))),
-        row("Retrieval recall@k", section("retrieval", lambda s: f"{show_rate(s['recall'])}, k = {', '.join(map(str, s['k']))}")),
     ])
 
     lines += ["## Cost and latency", ""]
@@ -727,7 +939,7 @@ def render_markdown(report: dict) -> str:
         row("Seconds per claim, median", section("cost_latency", lambda s: s["latency_s_per_claim_median"])),
     ])
 
-    lines += ["## Extraction accuracy", "", "Measured once: both pipeline configs share the same extraction.", ""]
+    lines += ["## Extraction accuracy", "", "Measured once: the pipeline configs share the same extraction.", ""]
     extraction = report["extraction"]
     if "available" in extraction:
         lines += [f"Not available: {extraction['reason']}.", ""]
@@ -746,10 +958,10 @@ def render_markdown(report: dict) -> str:
         if not ran[name]:
             notes.append(f"- {name}: {config['reason']}.")
             continue
-        for part, value in config.items():
-            if isinstance(value, dict) and "available" in value:
-                notes.append(f"- {name}, {part}: {value['reason']}.")
-        if isinstance(config["citations"].get("correctness"), dict) and "available" in config["citations"]["correctness"]:
-            notes.append(f"- {name}, citation correctness: {config['citations']['correctness']['reason']}.")
+        seen = set()
+        for where, reason in _not_available_notes(name, config):
+            if reason not in seen:  # one line per reason: the first place it shows up
+                seen.add(reason)
+                notes.append(f"- {where}: {reason}.")
     lines += notes or ["Nothing: every metric could be measured."]
     return "\n".join(lines) + "\n"

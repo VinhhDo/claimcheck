@@ -14,6 +14,7 @@ from claimcheck.evaluation.metrics import (
     clean,
     compute_extraction,
     compute_metrics,
+    expected_answers,
     line_numbers,
     render_markdown,
     value_matches,
@@ -68,13 +69,35 @@ def perfect_result(truth: GroundTruth, config: Config = Config.RAG) -> ClaimResu
             )
             for fault in truth.faults
         ],
-        judgments=[
-            CoverageJudgment(
-                line_no=number, category="COVERED", clause_id="C-1", line_quote="a", clause_quote="b", citation_valid=True
-            )
-            for number in line_numbers(truth)
-        ],
+        judgments=right_judgments(truth),
     )
+
+
+# The judge's answer for the line of a judge fault. Written out here, so the
+# tests do not get it from the code they test.
+ANSWER_OF_FAULT = {FaultType.EXCLUDED_SERVICE: "EXCLUDED", FaultType.UNMET_CONDITION: "CONDITION_NOT_MET"}
+
+
+def right_judgments(truth: GroundTruth) -> list[CoverageJudgment]:
+    """One judgment per invoice line with the right answer and an acceptable clause."""
+    of_fault = {fault.line_no: ANSWER_OF_FAULT[fault.fault_type] for fault in truth.faults if fault.fault_type in ANSWER_OF_FAULT}
+    judgments = []
+    for number in line_numbers(truth):
+        if number in truth.ambiguous_lines:
+            judgments.append(judgment(number, category=UNCLEAR, clause_id=None, valid=False))
+        else:
+            clauses = truth.acceptable_clauses.get(number) or ["C-1"]
+            judgments.append(judgment(number, category=of_fault.get(number, "COVERED"), clause_id=clauses[0]))
+    return judgments
+
+
+def perfect_retrieval(answers: dict[str, GroundTruth]) -> list[dict]:
+    """Five clauses per line in rank order, with the acceptable clauses of the line first."""
+    return [
+        {"claim_id": truth.claim_id, "line_no": number, "clause_ids": (clauses + ["X-1", "X-2", "X-3", "X-4"])[:5]}
+        for truth in answers.values()
+        for number, clauses in truth.acceptable_clauses.items()
+    ]
 
 
 def perfect_extraction(truth: GroundTruth) -> ExtractedClaim:
@@ -405,22 +428,159 @@ def test_citation_validity_and_correctness():
     report = compute_metrics([hand_result(judgments=judgments)], answers)["citations"]
     assert (report["judgments"], report["decided"], report["unclear"]) == (3, 2, 1)
     assert (report["validity"]["count"], report["validity"]["total"]) == (1, 2)
-    assert (report["correctness"]["count"], report["correctness"]["total"]) == (1, 2)
+    assert (report["correctness"]["all"]["count"], report["correctness"]["all"]["total"]) == (1, 2)
     assert report["lines_without_judgment"] == 0
 
     # a decided line without acceptable clauses is left out of correctness and counted
     report = compute_metrics([hand_result(judgments=[judgment(1), judgment(3)])], answers)["citations"]
-    assert (report["correctness"]["count"], report["correctness"]["total"]) == (1, 1)
+    assert (report["correctness"]["all"]["count"], report["correctness"]["all"]["total"]) == (1, 1)
     assert report["left_out_of_correctness"] == 1
     assert report["lines_without_judgment"] == 1
 
+    # no decided line has acceptable clauses: nothing to measure
+    report = compute_metrics([hand_result(judgments=[judgment(3)])], answers)["citations"]
+    assert report["correctness"]["available"] is False
 
-def test_citation_correctness_is_not_available_before_the_rulebook():
-    report = compute_metrics(all_results(perfect_result), ANSWERS)["citations"]
+
+def test_ambiguous_lines_are_left_out_of_citation_correctness():
+    # Line 2 is ambiguous between C-3 and C-4: the right answer is UNCLEAR, with no clause.
+    answers = {
+        "hand_1": hand_truth(
+            category=CaseCategory.AMBIGUOUS, acceptable_clauses={1: ["C-1"], 2: ["C-3", "C-4"]}, ambiguous_lines=[2]
+        )
+    }
+    # the judge wrongly decides line 2 and cites one of its two clauses: that is not a correct citation
+    wrongly_decided = [judgment(1, clause_id="C-1"), judgment(2, clause_id="C-3")]
+    report = compute_metrics([hand_result(judgments=wrongly_decided)], answers)["citations"]
+    assert (report["correctness"]["all"]["count"], report["correctness"]["all"]["total"]) == (1, 1)
+    assert report["ambiguous_left_out_of_correctness"] == 1
+    assert report["left_out_of_correctness"] == 0
+    assert report["validity"]["total"] == 2  # validity still looks at every decided judgment
+
+    # abstention is where that mistake shows
+    abstention = compute_metrics([hand_result(judgments=wrongly_decided)], answers)["abstention"]
+    assert (abstention["ambiguous_lines_unclear"]["count"], abstention["ambiguous_lines_unclear"]["total"]) == (0, 1)
+
+
+def test_a_perfect_result_cites_an_acceptable_clause_on_every_decided_line():
+    report = compute_metrics(all_results(perfect_result), ANSWERS, meta=META)["citations"]
+    ambiguous = sum(len(truth.ambiguous_lines) for truth in ANSWERS.values())
+    lines = sum(len(line_numbers(truth)) for truth in ANSWERS.values())
+    assert ambiguous > 0
     assert report["validity"]["rate"] == 1.0
     assert report["lines_without_judgment"] == 0
-    if not any(truth.acceptable_clauses for truth in ANSWERS.values()):
-        assert report["correctness"]["available"] is False
+    assert (report["decided"], report["unclear"]) == (lines - ambiguous, ambiguous)
+    assert report["correctness"]["all"] == {**report["correctness"]["all"], "count": lines - ambiguous, "total": lines - ambiguous}
+    assert (report["left_out_of_correctness"], report["ambiguous_left_out_of_correctness"]) == (0, 0)
+
+    # a judge that decides every line: the ambiguous lines are left out, the rest is unchanged
+    def decides_everything(truth):
+        result = perfect_result(truth)
+        for item in result.judgments:
+            if item.category == UNCLEAR:
+                item.category, item.clause_id = "COVERED", truth.acceptable_clauses[item.line_no][0]
+        return result
+
+    report = compute_metrics(all_results(decides_everything), ANSWERS, meta=META)["citations"]
+    assert report["ambiguous_left_out_of_correctness"] == ambiguous
+    assert report["correctness"]["all"]["total"] == lines - ambiguous
+
+
+# ---------------------------------------------------------------- point 5b: the right answer per line
+
+
+def test_lines_with_the_right_answer():
+    excluded = InjectedFault(fault_type=FaultType.EXCLUDED_SERVICE, line_no=1)
+    unmet = InjectedFault(fault_type=FaultType.UNMET_CONDITION, line_no=2)
+    answers = {
+        "hand_1": hand_truth(faults=[excluded, unmet, MISSING]),
+        "hand_2": hand_truth("hand_2", category=CaseCategory.AMBIGUOUS, ambiguous_lines=[3]),
+    }
+    assert expected_answers(answers["hand_1"]) == {1: "EXCLUDED", 2: "CONDITION_NOT_MET", 3: "COVERED"}
+    assert expected_answers(answers["hand_2"]) == {1: "COVERED", 2: "COVERED", 3: UNCLEAR}
+
+    results = [
+        # line 1 right, line 2 wrong (excluded and unmet condition are different answers), line 3 right
+        hand_result(judgments=[judgment(1, "EXCLUDED"), judgment(2, "EXCLUDED"), judgment(3)]),
+        # line 1 has two judgments that disagree: wrong. Line 2 has none: wrong. Line 3 right.
+        hand_result(claim_id="hand_2", judgments=[judgment(1), judgment(1, UNCLEAR), judgment(3, UNCLEAR)]),
+    ]
+    report = compute_metrics(results, answers)["judgments"]
+    assert (report["right"]["all"]["count"], report["right"]["all"]["total"]) == (3, 6)
+    assert report["per_answer"] == {
+        "COVERED": {"lines": 3, "right": 1},
+        "EXCLUDED": {"lines": 1, "right": 1},
+        "CONDITION_NOT_MET": {"lines": 1, "right": 0},
+        "UNCLEAR": {"lines": 1, "right": 1},
+    }
+    # a config without judgments has nothing to measure
+    assert compute_metrics([hand_result()], answers)["judgments"]["available"] is False
+
+
+def test_the_right_answers_of_the_dev_claims_follow_the_faults_and_the_ambiguous_lines():
+    counts = {"COVERED": 0, "EXCLUDED": 0, "CONDITION_NOT_MET": 0, UNCLEAR: 0}
+    for truth in ANSWERS.values():
+        for answer in expected_answers(truth).values():
+            counts[answer] += 1
+    faults = [fault.fault_type for truth in ANSWERS.values() for fault in truth.faults]
+    assert counts["EXCLUDED"] == faults.count(FaultType.EXCLUDED_SERVICE) > 0
+    assert counts["CONDITION_NOT_MET"] == faults.count(FaultType.UNMET_CONDITION) > 0
+    assert counts[UNCLEAR] == sum(len(truth.ambiguous_lines) for truth in ANSWERS.values()) > 0
+
+    report = compute_metrics(all_results(perfect_result), ANSWERS, meta=META)["judgments"]
+    assert report["right"]["all"]["rate"] == 1.0
+    assert {answer: row["lines"] for answer, row in report["per_answer"].items()} == counts
+
+
+# ---------------------------------------------------------------- point 5c: plain and reworded lines
+
+
+def test_line_metrics_are_split_into_plain_and_reworded_lines():
+    # line 1 is plain, line 2 is reworded, line 3 is ambiguous (in neither group)
+    answers = {
+        "hand_1": hand_truth(
+            category=CaseCategory.AMBIGUOUS, acceptable_clauses={1: ["C-1"], 2: ["C-2"], 3: ["C-3"]}, ambiguous_lines=[3]
+        )
+    }
+    meta = {"hand_1": {"reworded_lines": [2]}}
+    retrieval = [
+        {"claim_id": "hand_1", "line_no": 1, "clause_ids": ["C-1", "C-7", "C-8", "C-9", "C-6"]},  # rank 1
+        {"claim_id": "hand_1", "line_no": 2, "clause_ids": ["C-7", "C-8", "C-2", "C-9", "C-6"]},  # rank 3
+        {"claim_id": "hand_1", "line_no": 3, "clause_ids": ["C-3", "C-7", "C-8", "C-9", "C-6"]},  # rank 1
+    ]
+    # line 1 right; line 2 answered UNCLEAR by mistake; line 3 rightly UNCLEAR
+    judgments = [judgment(1, clause_id="C-1"), judgment(2, UNCLEAR, clause_id=None), judgment(3, UNCLEAR, clause_id=None)]
+    report = compute_metrics([hand_result(judgments=judgments)], answers, Config.RAG, meta=meta, retrieval=retrieval)
+
+    def numbers(value):
+        return {name: (value[name]["count"], value[name]["total"]) for name in ("all", "plain", "reworded")}
+
+    assert numbers(report["retrieval"]["at"]["1"]) == {"all": (2, 3), "plain": (1, 1), "reworded": (0, 1)}
+    assert numbers(report["retrieval"]["at"]["3"]) == {"all": (3, 3), "plain": (1, 1), "reworded": (1, 1)}
+    assert numbers(report["judgments"]["right"]) == {"all": (2, 3), "plain": (1, 1), "reworded": (0, 1)}
+    assert numbers(report["abstention"]["ordinary_lines_unclear"]) == {"all": (1, 2), "plain": (0, 1), "reworded": (1, 1)}
+    assert numbers(report["citations"]["correctness"]) == {"all": (1, 1), "plain": (1, 1), "reworded": (0, 0)}
+
+    # without meta.jsonl, or with a meta.jsonl from before the reworded lines, only "all" can be measured
+    for old_meta in (None, {"hand_1": {"variations": []}}):
+        report = compute_metrics([hand_result(judgments=judgments)], answers, Config.RAG, meta=old_meta, retrieval=retrieval)
+        assert report["retrieval"]["at"]["1"]["all"]["total"] == 3
+        for part in (report["retrieval"]["at"]["1"], report["judgments"]["right"], report["citations"]["correctness"]):
+            assert part["plain"]["available"] is False and part["reworded"]["available"] is False
+
+
+def test_plain_and_reworded_lines_of_the_dev_claims():
+    report = compute_metrics(
+        all_results(perfect_result), ANSWERS, Config.RAG, META, retrieval=perfect_retrieval(ANSWERS)
+    )
+    lines = sum(len(line_numbers(truth)) for truth in ANSWERS.values())
+    reworded = sum(len(row["reworded_lines"]) for row in META.values())
+    ambiguous = sum(len(truth.ambiguous_lines) for truth in ANSWERS.values())
+    for part in (report["judgments"]["right"], report["retrieval"]["at"]["5"]):
+        assert part["all"]["total"] == lines
+        assert part["reworded"]["total"] == reworded > 0
+        assert part["plain"]["total"] == lines - reworded - ambiguous > 0
+        assert part["plain"]["rate"] == part["reworded"]["rate"] == 1.0
 
 
 # ---------------------------------------------------------------- point 6: abstention
@@ -433,38 +593,74 @@ def test_abstention_on_ambiguous_lines():
     right = [judgment(1), judgment(2, category=UNCLEAR), judgment(3)]
     report = compute_metrics([hand_result(judgments=right)], answers)["abstention"]
     assert (report["ambiguous_lines_unclear"]["count"], report["ambiguous_lines_unclear"]["total"]) == (1, 1)
-    assert (report["ordinary_lines_unclear"]["count"], report["ordinary_lines_unclear"]["total"]) == (0, 2)
+    assert (report["ordinary_lines_unclear"]["all"]["count"], report["ordinary_lines_unclear"]["all"]["total"]) == (0, 2)
 
     wrong = [judgment(1, category=UNCLEAR), judgment(2), judgment(3)]
     report = compute_metrics([hand_result(judgments=wrong)], answers)["abstention"]
     assert report["ambiguous_lines_unclear"]["count"] == 0
-    assert report["ordinary_lines_unclear"]["count"] == 1
+    assert report["ordinary_lines_unclear"]["all"]["count"] == 1
 
     # no ambiguous line in the data: nothing to measure for that rate
     no_ambiguous_line = {"hand_1": hand_truth(category=CaseCategory.AMBIGUOUS)}
     report = compute_metrics([hand_result(judgments=right)], no_ambiguous_line)["abstention"]
     assert report["ambiguous_lines_unclear"]["rate"] is None
-    assert report["ordinary_lines_unclear"]["total"] == 3
+    assert report["ordinary_lines_unclear"]["all"]["total"] == 3
 
 
 # ---------------------------------------------------------------- point 7: retrieval, cost and latency
 
 
-def test_retrieval_recall():
+def test_retrieval_recall_at_1_2_3_and_5_from_one_ranked_list():
     answers = {"hand_1": hand_truth(acceptable_clauses={1: ["C-1", "C-2"], 2: ["C-3"], 3: ["C-4"]})}
     results = [hand_result()]
     retrieval = [
-        {"claim_id": "hand_1", "line_no": 1, "clause_ids": ["C-7", "C-2", "C-8"]},  # one acceptable clause is there
-        {"claim_id": "hand_1", "line_no": 2, "clause_ids": ["C-7", "C-8", "C-9"]},  # none is there
+        {"claim_id": "hand_1", "line_no": 1, "clause_ids": ["C-7", "C-2", "C-8", "C-9", "C-6"]},  # an acceptable clause at rank 2
+        {"claim_id": "hand_1", "line_no": 2, "clause_ids": ["C-7", "C-8", "C-9", "C-6", "C-3"]},  # at rank 5
         # line 3 has no row: counts as not retrieved
     ]
     report = compute_metrics(results, answers, Config.RAG, retrieval=retrieval)["retrieval"]
-    assert (report["recall"]["count"], report["recall"]["total"]) == (1, 3)
-    assert report["k"] == {0: 1, 3: 2}
+    found = {k: (value["all"]["count"], value["all"]["total"]) for k, value in report["at"].items()}
+    assert found == {"1": (0, 3), "2": (1, 3), "3": (1, 3), "5": (2, 3)}
+    assert report["clauses_given"] == 5
+    assert report["recall"] == report["at"]["5"]["all"]
+    assert report["clauses_listed"] == {"0": 1, "5": 2}
+
+    # the second rag config reads the same list; its judge is given the first two clauses
+    top2 = compute_metrics(results, answers, Config.RAG_TOP2, retrieval=retrieval)["retrieval"]
+    assert top2["clauses_given"] == 2
+    assert top2["recall"] == report["at"]["2"]["all"]
+    assert top2["at"] == report["at"]
 
     assert compute_metrics(results, answers, Config.RAG)["retrieval"]["available"] is False
     assert compute_metrics(results, answers, Config.FULL_RULEBOOK, retrieval=retrieval)["retrieval"]["available"] is False
+    assert compute_metrics(results, answers, Config.BASELINE, retrieval=retrieval)["retrieval"]["available"] is False
     assert compute_metrics(results, TWO_FAULTS, Config.RAG, retrieval=retrieval)["retrieval"]["available"] is False
+
+    # a list with fewer than k clauses cannot give recall at k
+    short = [{"claim_id": "hand_1", "line_no": 1, "clause_ids": ["C-2", "C-7"]}]
+    report = compute_metrics(results, answers, Config.RAG, retrieval=short)["retrieval"]
+    assert report["at"]["2"]["all"]["count"] == 1
+    assert report["at"]["3"]["available"] is False
+    assert report["recall"]["available"] is False
+
+
+def test_an_ambiguous_line_is_retrieved_only_with_all_its_clauses():
+    # Lines 1 and 2 have the same two acceptable clauses and the same list; only line 2 is ambiguous.
+    answers = {
+        "hand_1": hand_truth(
+            category=CaseCategory.AMBIGUOUS,
+            acceptable_clauses={1: ["C-1", "C-2"], 2: ["C-1", "C-2"], 3: ["C-3"]},
+            ambiguous_lines=[2, 3],
+        )
+    }
+    both_by_rank_3 = ["C-1", "C-9", "C-2", "C-8", "C-7"]
+    retrieval = [
+        {"claim_id": "hand_1", "line_no": 1, "clause_ids": both_by_rank_3},  # ordinary: one clause is enough
+        {"claim_id": "hand_1", "line_no": 2, "clause_ids": both_by_rank_3},  # ambiguous: needs both
+        {"claim_id": "hand_1", "line_no": 3, "clause_ids": ["C-3", "C-9", "C-8", "C-7", "C-6"]},  # ambiguous with one clause
+    ]
+    report = compute_metrics([hand_result()], answers, Config.RAG, retrieval=retrieval)["retrieval"]
+    assert {k: value["all"]["count"] for k, value in report["at"].items()} == {"1": 2, "2": 2, "3": 3, "5": 3}
 
 
 def test_cost_and_latency():
@@ -475,7 +671,7 @@ def test_cost_and_latency():
         return {"claim_id": claim_id, "config": config, "stage": "x", "input_tokens": tokens_in, "output_tokens": tokens_out, "latency_s": seconds}
 
     calls = [
-        call("hand_1", "pipeline", 1000, 100, 1.0),  # the extraction, shared by both pipeline configs
+        call("hand_1", "pipeline", 1000, 100, 1.0),  # the extraction, shared by the pipeline configs
         call("hand_1", "rag", 500, 50, 0.5),
         call("hand_2", "pipeline", 1000, 100, 2.0),
         call("hand_2", "rag", 500, 50, 0.5),
@@ -537,7 +733,7 @@ def test_a_config_without_judgments_has_no_judgment_metrics():
     baseline = [ClaimResult(claim_id=truth.claim_id, config=Config.BASELINE, label=truth.expected_label) for truth in ANSWERS.values()]
     report = compute_metrics(baseline, ANSWERS, Config.BASELINE, META, DOCS)
     assert report["claim_level"]["label_accuracy"]["rate"] == 1.0
-    for part in ("evidence", "citations", "abstention", "retrieval", "cost_latency"):
+    for part in ("evidence", "judgments", "citations", "abstention", "retrieval", "cost_latency"):
         assert report[part]["available"] is False
         assert report[part]["reason"]
 
@@ -567,11 +763,48 @@ def test_the_script_writes_json_and_markdown(tmp_path):
     assert saved["extraction"]["accuracy"]["rate"] == 1.0
     assert saved["configs"]["rag"]["evidence"]["backed"]["rate"] == 1.0  # the script loads the claim texts itself
 
+    assert saved["configs"]["rag_top2"] == {"available": False, "reason": "rag_top2.jsonl not found"}
+
     n = len(ANSWERS)
-    assert "|  | baseline | full_rulebook | rag |" in markdown
+    assert "|  | baseline | full_rulebook | rag | rag_top2 |" in markdown
     assert f"| Label accuracy | not run | " in markdown
     assert f"{n}/{n} (100.0%, 95% CI " in markdown
     assert "| False-clearance rate | not run | " in markdown
     assert "- baseline: baseline.jsonl not found." in markdown
     assert "- rag, retrieval: retrieval.jsonl not found." in markdown
     assert render_markdown(saved) == markdown  # the tables can be made again from metrics.json alone
+
+
+def test_the_script_reads_both_rag_runs_and_one_retrieval_file(tmp_path):
+    write_jsonl(tmp_path / "rag.jsonl", all_results(perfect_result))
+    write_jsonl(tmp_path / "rag_top2.jsonl", [perfect_result(truth, Config.RAG_TOP2) for truth in ANSWERS.values()])
+    rows = perfect_retrieval(ANSWERS)
+    (tmp_path / "retrieval.jsonl").write_text("\n".join(json.dumps(row) for row in rows) + "\n", encoding="utf-8")
+    calls = [
+        {"claim_id": truth.claim_id, "config": config, "stage": "judge", "input_tokens": tokens, "output_tokens": 10, "latency_s": 1.0}
+        for truth in ANSWERS.values()
+        for config, tokens in (("rag", 500), ("rag_top2", 200))
+    ]
+    (tmp_path / "llm_calls.jsonl").write_text("\n".join(json.dumps(row) for row in calls) + "\n", encoding="utf-8")
+
+    report = build_report("dev", DEV, tmp_path)
+    json_path, markdown_path = write_report(report, tmp_path)
+    saved = json.loads(json_path.read_text(encoding="utf-8"))
+    markdown = markdown_path.read_text(encoding="utf-8")
+    rag, top2 = saved["configs"]["rag"], saved["configs"]["rag_top2"]
+
+    # one retrieval file serves both runs: the same recall at 1, 2, 3 and 5, another number of clauses given
+    assert rag["retrieval"]["at"] == top2["retrieval"]["at"]
+    assert (rag["retrieval"]["clauses_given"], top2["retrieval"]["clauses_given"]) == (5, 2)
+    assert rag["retrieval"]["at"]["5"]["all"]["rate"] == 1.0
+    assert rag["retrieval"]["at"]["1"]["reworded"]["rate"] == 1.0
+    # each run has its own results and its own calls in the log
+    assert top2["claim_level"]["label_accuracy"]["rate"] == 1.0
+    assert top2["judgments"]["right"]["all"]["rate"] == 1.0
+    assert (rag["cost_latency"]["input_tokens"], top2["cost_latency"]["input_tokens"]) == (500 * len(ANSWERS), 200 * len(ANSWERS))
+
+    assert "|  | baseline | full_rulebook | rag | rag_top2 |" in markdown
+    assert "| Clauses given to the judge | not run | not run | 5 | 2 |" in markdown
+    assert "| Recall at 2, reworded | not run | not run | " in markdown
+    assert "| Lines with the right answer, plain | not run | not run | " in markdown
+    assert render_markdown(saved) == markdown

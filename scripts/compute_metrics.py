@@ -5,18 +5,20 @@
 
 Reads, from data/claims/<split>/:
     answers.jsonl   the right answers
-    meta.jsonl      format variations and ambiguous lines (optional)
+    meta.jsonl      format variations and reworded lines (optional)
     <claim_id>/     the three texts of each claim, to check the evidence quotes
 
-Reads, from results/<split>/:
-    baseline.jsonl, full_rulebook.jsonl, rag.jsonl   one ClaimResult per line
+Reads, from results/<split>/ (docs/pipeline_output_files.md has every field):
+    baseline.jsonl, full_rulebook.jsonl, rag.jsonl, rag_top2.jsonl
+                       one ClaimResult per line; one file per config
     extraction.jsonl   one ExtractedClaim per line (optional)
-    retrieval.jsonl    the clauses given to the judge per line, rag config (optional)
+    retrieval.jsonl    the retrieved clauses per line in rank order, at least 5;
+                       used for both rag configs (optional)
     llm_calls.jsonl    one row per LLM call, for cost and latency (optional)
 
 Writes, into results/<split>/:
     metrics.json   every number
-    metrics.md     the main tables for the report, three configs side by side
+    metrics.md     the main tables for the report, the configs side by side
 
 A file that is missing makes its metrics "not available"; nothing is guessed.
 The prices are dollars per million tokens; without them only tokens are reported.
