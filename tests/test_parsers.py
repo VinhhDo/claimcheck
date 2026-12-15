@@ -17,6 +17,10 @@ def test_amount_plain():
     assert parse_amount("1215.00") == Decimal("1215.00")
 
 
+def test_amount_usd():
+    assert parse_amount("1,215.00 USD") == Decimal("1215.00")
+
+
 def test_amount_zero():
     assert parse_amount("0") == Decimal("0")
 
@@ -50,6 +54,10 @@ def test_date_full_month():
 
 def test_date_short_month():
     assert parse_date("Mar 12, 1984") == date(1984, 3, 12)
+
+
+def test_date_day_first():
+    assert parse_date("27 Dec 2025") == date(2025, 12, 27)
 
 
 def test_date_invalid():

@@ -20,18 +20,29 @@ from claimcheck.checks.parsers import (
     normalize_text
 )
 
+def blank_field_evidence(
+    source: SourceDoc,
+    field: ExtractedValue
+) -> list[Evidence]:
+    """Quote the printed label of a blank field, if the extraction gave it."""
+
+    if not field.quote.strip():
+        return []
+
+    return [Evidence(source=source, quote=field.quote)]
+
 def check_missing_fields(claim: ExtractedClaim) -> list[Finding]:
     """Identify missing required fields across claim documents."""
 
     findings = []
 
     sections = [
-        ("claim_form", claim.claim_form),
-        ("invoice", claim.invoice),
-        ("plan", claim.plan)
+        ("claim_form", claim.claim_form, SourceDoc.CLAIM_FORM),
+        ("invoice", claim.invoice, SourceDoc.INVOICE),
+        ("plan", claim.plan, SourceDoc.PLAN_SCHEDULE)
     ]
 
-    for section_name, section in sections:
+    for section_name, section, source in sections:
         for field_name in type(section).model_fields:
 
             field = getattr(section, field_name)
@@ -44,7 +55,8 @@ def check_missing_fields(claim: ExtractedClaim) -> list[Finding]:
                 findings.append(
                     Finding(
                         fault_type=FaultType.MISSING_FIELD,
-                        message=f"Missing field: {section_name}.{field_name}"
+                        message=f"Missing field: {section_name}.{field_name}",
+                        evidence=blank_field_evidence(source, field)
                     )
                 )
 
@@ -71,7 +83,8 @@ def check_missing_fields(claim: ExtractedClaim) -> list[Finding]:
                     Finding(
                         fault_type=FaultType.MISSING_FIELD,
                         line_no=item.line_no,
-                        message=f"Missing invoice line field: {field_name}"
+                        message=f"Missing invoice line field: {field_name}",
+                        evidence=blank_field_evidence(SourceDoc.INVOICE, field)
                     )
                 )
 

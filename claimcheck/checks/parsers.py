@@ -11,7 +11,8 @@ def parse_amount(value: str | None) -> Decimal | None:
     if value is None:
         return None
 
-    text = value.strip()
+    # An amount may end in USD instead of starting with a dollar sign
+    text = value.strip().removesuffix("USD").strip()
 
     pattern = r"\$?(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\.[0-9]{1,2})?"
 
@@ -32,7 +33,8 @@ def parse_date(value: str | None) -> date | None:
         "%Y-%m-%d",
         "%m/%d/%Y",
         "%B %d, %Y",
-        "%b %d, %Y"
+        "%b %d, %Y",
+        "%d %b %Y"
     ]
 
     for fmt in formats:

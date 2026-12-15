@@ -8,7 +8,8 @@ from claimcheck.schemas import (
     LineItem,
     PlanFields,
     PlanLimit,
-    FaultType
+    FaultType,
+    SourceDoc
 )
 
 from claimcheck.checks.rules import (
@@ -114,6 +115,19 @@ def test_missing_member_id(sample_claim):
 
     assert len(findings) == 1
     assert findings[0].fault_type == FaultType.MISSING_FIELD
+
+
+def test_missing_field_evidence(sample_claim):
+    sample_claim.claim_form.member_id = ExtractedValue(
+        value=None,
+        quote="Member ID:"
+    )
+
+    findings = check_missing_fields(sample_claim)
+
+    assert len(findings) == 1
+    assert findings[0].evidence[0].source == SourceDoc.CLAIM_FORM
+    assert findings[0].evidence[0].quote == "Member ID:"
 
 
 def test_missing_invoice_amount(sample_claim):

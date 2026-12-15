@@ -80,6 +80,17 @@ def test_valid_amount():
     assert verify_field(field, source, "total_charges") is True
 
 
+def test_valid_usd_amount():
+    field = ExtractedValue(
+        value="1,215.00 USD",
+        quote="Total charges: 1,215.00 USD"
+    )
+
+    source = "Total charges: 1,215.00 USD"
+
+    assert verify_field(field, source, "total_charges") is True
+
+
 def test_wrong_amount():
     field = ExtractedValue(
         value="1500.00",
@@ -100,6 +111,17 @@ def test_valid_date():
     source = "Date of birth: 03/12/1984"
 
     assert verify_field(field, source, "patient_dob") is True
+
+
+def test_valid_day_first_date():
+    field = ExtractedValue(
+        value="2025-12-27",
+        quote="27 Dec 2025"
+    )
+
+    source = "1     27 Dec 2025 Office visit, follow-up    $120.00"
+
+    assert verify_field(field, source, "service_date") is True
 
 
 def test_missing_value():

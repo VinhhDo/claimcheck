@@ -78,7 +78,8 @@ def verify_field(
         dates = re.findall(
             r"\b(?:\d{4}-\d{2}-\d{2}"
             r"|\d{1,2}/\d{1,2}/\d{4}"
-            r"|[A-Za-z]+ \d{1,2}, \d{4})\b",
+            r"|[A-Za-z]+ \d{1,2}, \d{4}"
+            r"|\d{1,2} [A-Za-z]+ \d{4})\b",
             field.quote
         )
 
