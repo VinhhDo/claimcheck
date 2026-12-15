@@ -1,0 +1,17 @@
+SUMMIT ORTHOPEDICS
+Itemized Statement
+
+Invoice number: SO-2026-7210
+Patient: Hannah Patel
+Date of birth: 12/14/1973
+
+Line  Date        Service                                        Amount
+1     2026-11-06  Replacement knee brace, earlier one broken     165.00 USD
+2     2026-11-14  Telephone consultation with physician          55.00 USD
+3     2026-11-18  Video call with doctor, recheck                115.00 USD
+4     2026-11-23  Brace sizing and adjustment by supplier        30.00 USD
+5     2026-11-25  Open-scanner MRI, shoulder, without contrast   715.00 USD
+
+Total charges: 1,080.00 USD
+Paid by patient: 1,080.00 USD
+Balance due: 0.00 USD

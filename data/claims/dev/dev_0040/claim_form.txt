@@ -1,0 +1,16 @@
+MEMBER REIMBURSEMENT CLAIM FORM
+
+Plan ID: HP-BRONZE-2026
+Member ID: M-963761
+Member name: Fatima Reyes
+Date of birth: 1997-05-08
+Patient relationship to member: Self
+Address: 221 Maple Road, Springfield, MA 01103
+
+Provider name: Summit Orthopedics
+Dates of service: 2026-10-14 to 2026-10-27
+Total amount claimed: $295.00
+Itemized bill attached: Yes
+
+Member signature: Fatima Reyes
+Date signed: 2026-10-31

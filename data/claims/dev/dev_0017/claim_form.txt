@@ -1,0 +1,16 @@
+MEMBER REIMBURSEMENT CLAIM FORM
+
+Plan ID: HP-GOLD-2026
+Member ID: M-335357
+Member name: Omar Patel
+Date of birth: 1955-06-26
+Patient relationship to member: Self
+Address: 135 Pine Street, Hartford, CT 06103
+
+Provider name: Greenfield Family Practice
+Dates of service: 2026-10-01 to 2026-10-18
+Total amount claimed: 1,410.00 USD
+Itemized bill attached: Yes
+
+Member signature: Omar Patel
+Date signed: 2026-10-23

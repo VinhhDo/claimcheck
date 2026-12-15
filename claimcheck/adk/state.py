@@ -15,7 +15,8 @@ STATE_CONFIG = "config"  # claimcheck.schemas.Config value
 STATE_EXTRACTED = "extracted"  # ExtractedClaim as dict or model
 STATE_FINDINGS = "findings"  # list[Finding] as dicts
 STATE_UNVERIFIED_FIELDS = "unverified_fields"
-STATE_SUPPLIED_CLAUSES = "supplied_clauses"  # line_no -> list[clause_id] last returned
+STATE_SUPPLIED_CLAUSES = "supplied_clauses"  # line_no -> list[clause_id] shown to judge
+STATE_RETRIEVAL_IDS = "retrieval_clause_ids"  # line_no -> ranked pool (>=5) for retrieval.jsonl
 
 
 def as_state_mapping(tool_context: Any) -> MutableMapping[str, Any]:

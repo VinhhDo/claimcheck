@@ -1,0 +1,16 @@
+HILLCREST CARE CLINIC
+Itemized Statement
+
+Invoice number: HCC-2026-8892
+Patient: Laura Rossi
+Date of birth: 09/19/1967
+
+Line  Date        Service                                        Amount
+1     22 Feb 2026 Throat swab culture                            $55.00
+2     25 Feb 2026 Office visit, evaluation of lower back pain    $175.00
+3     01 Mar 2026 Cardiology office visit, physician referral    $190.00
+4     03 Mar 2026 Physiotherapy session, therapeutic exercise    $110.00
+
+Total charges: $530.00
+Paid by patient: $530.00
+Balance due: $0.00

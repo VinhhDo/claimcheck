@@ -1,0 +1,16 @@
+MEMBER REIMBURSEMENT CLAIM FORM
+
+Plan ID: HP-SILVER-2026
+Member ID: M-356771
+Member name: Hannah Patel
+Date of birth: 1973-12-14
+Patient relationship to member: Self
+Address: 233 Elm Street, Worcester, MA 01608
+
+Provider name: Summit Orthopedics
+Dates of service: 2026-11-06 to 2026-11-25
+Total amount claimed: 1,080.00 USD
+Itemized bill attached: Yes
+
+Member signature: Hannah Patel
+Date signed: 2026-12-04

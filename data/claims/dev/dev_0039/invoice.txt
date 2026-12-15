@@ -1,0 +1,16 @@
+RIVERSIDE MEDICAL GROUP
+Itemized Statement
+
+Invoice number: RMG-2026-6213
+Patient: Omar Ahmed
+Date of birth: 08/22/1984
+
+Line  Date        Service                                        Amount
+1     2026-04-15  Video call with doctor, recheck                100.00 USD
+2     2026-04-19  CT of abdomen, with contrast, authorized       660.00 USD
+3     2026-04-23  Physiotherapy: first examination and plan      155.00 USD
+4     2026-04-26  Physiotherapy session, therapeutic exercise    130.00 USD
+
+Total charges: 1045.00 USD
+Paid by patient: 1045.00 USD
+Balance due: 0.00 USD

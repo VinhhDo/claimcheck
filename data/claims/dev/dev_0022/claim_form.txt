@@ -1,0 +1,16 @@
+MEMBER REIMBURSEMENT CLAIM FORM
+
+Member name: Aisha Rossi
+Member ID: M-503950
+Plan ID: HP-BRONZE-2026
+Date of birth: 1978-11-10
+Patient relationship to member: Self
+Address: 150 Elm Street, Springfield, MA 01103
+
+Provider name: Lakeside Clinic
+Total amount claimed: $880.00
+Dates of service: 2026-02-16 to 2026-02-28
+Itemized bill attached: Yes
+
+Member signature: Aisha Rossi
+Date signed: 2026-03-07

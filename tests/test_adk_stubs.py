@@ -76,6 +76,9 @@ def test_build_coverage_agent_imports_or_explains():
 
 def test_agent_instruction_forbids_setting_label():
     assert "Do not set the claim label" in AGENT_INSTRUCTION
+    assert "Reading rules" in AGENT_INSTRUCTION
+    assert "1." in AGENT_INSTRUCTION and "6." in AGENT_INSTRUCTION
+    assert "answer_key" in AGENT_INSTRUCTION.lower() or "answer key" in AGENT_INSTRUCTION.lower()
 
 
 def test_build_agent_state_keys():

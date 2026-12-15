@@ -1,0 +1,16 @@
+MEMBER REIMBURSEMENT CLAIM FORM
+
+Plan ID: HP-BRONZE-2026
+Member ID: M-649679
+Member name: Laura Costa
+Date of birth: June 19, 1993
+Patient relationship to member: Self
+Address: 58 Pine Street, Providence, RI 02903
+
+Provider name: Summit Orthopedics
+Dates of service: November 1, 2026 to November 16, 2026
+Total amount claimed: $430.00
+Itemized bill attached: Yes
+
+Member signature: Laura Costa
+Date signed: November 18, 2026

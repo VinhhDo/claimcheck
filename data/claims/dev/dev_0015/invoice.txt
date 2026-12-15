@@ -1,0 +1,15 @@
+LAKESIDE CLINIC
+Itemized Statement
+
+Invoice number: LC-2026-2861
+Patient: Omar Larsen
+Date of birth: 09/27/1979
+
+Line  Date        Service                                        Amount
+1     2026-10-02  Rigid ankle brace                              $230.00
+2     2026-10-02  Office visit, review of test results           $90.00
+3     2026-10-19  Physiotherapy: hands-on joint mobilisation     $100.00
+
+Total charges: $465.00
+Paid by patient: $465.00
+Balance due: $0.00

@@ -1,0 +1,16 @@
+SUMMIT ORTHOPEDICS
+Itemized Statement
+
+Invoice number: SO-2026-9166
+Patient: Aisha Larsen
+Date of birth: 06/03/2004
+
+Line  Date        Service                                        Amount
+1     27 Dec 2025 Brace sizing and adjustment by supplier        $30.00
+2     08 Jan 2026 Prescription: ibuprofen 600 mg, 30 tablets     $30.00
+3     13 Jan 2026 Physiotherapy home visit, housebound patient   $145.00
+4     21 Jan 2026 Gauze pads, sterile, 10 pack                   $25.00
+
+Total charges: $230.00
+Paid by patient: $230.00
+Balance due: $0.00

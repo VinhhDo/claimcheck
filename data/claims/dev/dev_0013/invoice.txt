@@ -1,0 +1,15 @@
+BAYVIEW MEDICAL ASSOCIATES
+Itemized Statement
+
+Invoice number: BMA-2026-7646
+Patient: Thomas Reyes
+Date of birth: 04/14/1980
+
+Line  Date        Service                                        Amount
+1     2026-02-26  MRI scan, right knee joint, without contrast   $550.00
+2     2026-03-05  Office visit: assessment, sore right knee      $160.00
+3     2026-03-06  Office visit, review of test results           $105.00
+
+Total charges: $815.00
+Paid by patient: $815.00
+Balance due: $0.00

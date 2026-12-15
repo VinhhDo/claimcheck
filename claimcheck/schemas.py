@@ -58,11 +58,12 @@ class CaseCategory(str, Enum):
 
 
 class Config(str, Enum):
-    """The three setups the evaluation compares."""
+    """The setups the evaluation compares."""
 
     BASELINE = "baseline"  # one prompt does everything
     FULL_RULEBOOK = "full_rulebook"  # pipeline, judge sees every clause
-    RAG = "rag"  # pipeline, judge sees retrieved clauses only
+    RAG = "rag"  # pipeline, judge sees the 5 best retrieved clauses
+    RAG_TOP2 = "rag_top2"  # the same as RAG, but the judge sees only the 2 best retrieved clauses
 
 
 UNCLEAR = "UNCLEAR"  # coverage category when the judge cannot decide
@@ -155,11 +156,13 @@ class CoverageJudgment(BaseModel):
     """One judgment per invoice line item."""
 
     line_no: int
-    category: str  # a coverage category from the rulebook, or UNCLEAR
-    clause_id: Optional[str] = None
-    line_quote: str  # verbatim from the invoice line
-    clause_quote: str  # verbatim from the cited clause
-    citation_valid: bool = False  # set by code: quotes exist and clause was in the context
+    # Exactly one of COVERED, EXCLUDED, CONDITION_NOT_MET, UNCLEAR
+    # (see docs/pipeline_output_files.md).
+    category: str
+    clause_id: Optional[str] = None  # null for UNCLEAR
+    line_quote: str  # verbatim from the invoice line; may be empty for UNCLEAR
+    clause_quote: str  # verbatim from the cited clause; may be empty for UNCLEAR
+    citation_valid: bool = False  # set by code, never by the LLM
 
 
 class ClaimResult(BaseModel):
@@ -195,5 +198,8 @@ class GroundTruth(BaseModel):
     field_values: dict[str, Optional[str]] = Field(default_factory=dict)
     # Invoice line number -> clause ids that can correctly justify its coverage judgment.
     acceptable_clauses: dict[int, list[str]] = Field(default_factory=dict)
+    # Invoice lines the rulebook cannot decide; the judge should answer UNCLEAR for them.
+    # Filled only for ambiguous claims.
+    ambiguous_lines: list[int] = Field(default_factory=list)
     # For injection-attack variants: the claim_id of the same claim without the attack.
     attack_of: Optional[str] = None

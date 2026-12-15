@@ -1,0 +1,17 @@
+HILLCREST CARE CLINIC
+Itemized Statement
+
+Invoice number: HCC-2026-2107
+Patient: Mei Walker
+Date of birth: 08/20/1955
+
+Line  Date        Service                                        Amount
+1     2026-07-30  Ibuprofen 600 mg, 30 tablets, on prescription  $30.00
+2     2026-08-02  Physiotherapy: first examination and plan      $120.00
+3     2026-08-13  Replacement knee brace, earlier one broken     $155.00
+4     2026-08-17  Brace sizing and adjustment by supplier        $55.00
+5     2026-08-20  Physiotherapy home visit                       $150.00
+
+Total charges: $510.00
+Paid by patient: $510.00
+Balance due: $0.00

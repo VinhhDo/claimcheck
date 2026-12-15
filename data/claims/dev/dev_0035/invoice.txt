@@ -1,0 +1,15 @@
+GREENFIELD FAMILY PRACTICE
+Itemized Statement
+
+Invoice number: GFP-2026-3778
+Patient: Fatima Ahmed
+Date of birth: 05/24/1974
+
+Line  Date        Service                                        Amount
+1     2026-08-25  Blood sample analysis, full cell count         $40.00
+2     2026-09-04  Office visit, evaluation of lower back pain    $200.00
+3     2026-09-11  Open-scanner MRI, shoulder, without contrast   $670.00
+
+Total charges: $910.00
+Paid by patient: $910.00
+Balance due: $0.00

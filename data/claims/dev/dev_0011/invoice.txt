@@ -1,0 +1,15 @@
+BAYVIEW MEDICAL ASSOCIATES
+Itemized Statement
+
+Invoice number: BMA-2026-2874
+Patient: Sofia Patel
+Date of birth: 02/22/1961
+
+Line  Date        Service                                        Amount
+1     2026-10-30  Home heritage DNA kit                          $115.00
+2     2026-11-07  MRI scan of the lower back, without contrast   $995.00
+3     2026-11-11  MRI of lumbar spine, without contrast          $1,020.00
+
+Total charges: $2,130.00
+Paid by patient: $2,130.00
+Balance due: $0.00

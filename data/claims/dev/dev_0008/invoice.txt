@@ -1,0 +1,15 @@
+NORTHGATE HEALTH CENTER
+Itemized Statement
+
+Invoice number: NHC-2026-4278
+Patient: Robert Patel
+Date of birth: 12/11/1960
+
+Line  Date        Service                                        Amount
+1     2026-09-18  Pharyngeal swab, bacterial growth test         $45.00
+2     2026-09-19  Specialist office visit                        $180.00
+3     2026-09-22  Sterile wound dressings, pack of 10            $25.00
+
+Total charges: $250.00
+Paid by patient: $250.00
+Balance due: $0.00

@@ -1,0 +1,18 @@
+GREENFIELD FAMILY PRACTICE
+Itemized Statement
+
+Invoice number: GFP-2026-5883
+Patient: Fatima Costa
+Date of birth: 05/09/1989
+
+Line  Date        Service                                        Amount
+1     2026-10-19  Blood test, complete blood count               $55.00
+2     2026-10-20  Physiotherapy session, electrotherapy          $130.00
+3     2026-10-23  Prescription: ibuprofen 600 mg, 30 tablets     $10.00
+4     2026-11-01  Office visit, evaluation of lower back pain    $215.00
+5     2026-11-04  Abdominal CT, with contrast, authorized        $750.00
+6     2026-11-08  Physiotherapy session, 90 minutes              $195.00
+
+Total charges: $1,355.00
+Paid by patient: $1,355.00
+Balance due: $0.00

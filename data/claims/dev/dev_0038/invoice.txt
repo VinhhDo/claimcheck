@@ -1,0 +1,15 @@
+LAKESIDE CLINIC
+Itemized Statement
+
+Invoice number: LC-2026-3654
+Patient: Brian Grant
+Date of birth: 03/03/1950
+
+Line  Date        Service                                        Amount
+1     2026-08-31  Office visit to go over laboratory findings    $110.00
+2     2026-09-01  Brace fitting and adjustment                   $60.00
+3     2026-09-13  Office visit: assessment, sore right knee      $175.00
+
+Total charges: $345.00
+Paid by patient: $345.00
+Balance due: $0.00

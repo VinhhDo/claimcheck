@@ -1,0 +1,16 @@
+MEMBER REIMBURSEMENT CLAIM FORM
+
+Member name: Daniel Chen
+Member ID: M-278129
+Plan ID: HP-BRONZE-2026
+Date of birth: 1966-09-17
+Patient relationship to member: Self
+Address: 237 Oak Avenue, Hartford, CT 06103
+
+Provider name: Riverside Medical Group
+Total amount claimed: $520.00
+Dates of service: 2026-07-20 to 2026-08-04
+Itemized bill attached: Yes
+
+Member signature: Daniel Chen
+Date signed: 2026-08-10

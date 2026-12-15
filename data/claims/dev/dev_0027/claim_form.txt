@@ -1,0 +1,16 @@
+MEMBER REIMBURSEMENT CLAIM FORM
+
+Plan ID: HP-BRONZE-2026
+Member ID: M-814155
+Member name: Laura Novak
+Date of birth: 2000-01-02
+Patient relationship to member: Self
+Address: 53 Pine Street, Worcester, MA 01608
+
+Provider name: Northgate Health Center
+Dates of service: 2026-08-15 to 2026-09-05
+Total amount claimed: $1,170.00
+Itemized bill attached: Yes
+
+Member signature: Laura Novak
+Date signed: 2026-09-11

@@ -1,0 +1,17 @@
+HARBOR VIEW PHYSICIANS
+Itemized Statement
+
+Invoice number: HVP-2026-2748
+Patient: Elena Rossi
+Date of birth: 11/03/1994
+
+Line  Date        Service                                        Amount
+1     2026-03-26  Branded prescription, no generic available     $130.00
+2     2026-03-28  Rigid ankle brace                              $205.00
+3     2026-04-01  MRI scan, right knee joint, without contrast   $580.00
+4     2026-04-06  MRI scan of the lower back, without contrast   $735.00
+5     2026-04-11  Brand-name prescription medicine               $145.00
+
+Total charges: $1,795.00
+Paid by patient: $1,795.00
+Balance due: $0.00

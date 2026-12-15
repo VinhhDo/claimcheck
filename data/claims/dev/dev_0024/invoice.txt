@@ -1,0 +1,16 @@
+HILLCREST CARE CLINIC
+Itemized Statement
+
+Invoice number: HCC-2026-7825
+Patient: Kevin Larsen
+Date of birth: 07/01/1964
+
+Line  Date        Service                                        Amount
+1     2026-02-05  Pharyngeal swab, bacterial growth test         $60.00
+2     2026-02-08  Physiotherapy session, therapeutic exercise    $130.00
+3     2026-02-10  Made-to-measure knee brace, prescribed         $350.00
+4     2026-02-11  Telehealth visit by video, follow-up           $115.00
+
+Total charges: $655.00
+Paid by patient: $655.00
+Balance due: $0.00

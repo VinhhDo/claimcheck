@@ -1,0 +1,15 @@
+HARBOR VIEW PHYSICIANS
+Itemized Statement
+
+Invoice number: HVP-2026-9254
+Patient: Fatima Larsen
+Date of birth: 08/18/1968
+
+Line  Date        Service                                        Amount
+1     2026-10-12  Pharyngeal swab, bacterial growth test         $45.00
+2     2026-10-18  Urinalysis                                     $25.00
+3     2026-10-20  Video call with doctor, recheck                $90.00
+
+Total charges: $160.00
+Paid by patient: $160.00
+Balance due: $0.00

@@ -1,0 +1,16 @@
+MEMBER REIMBURSEMENT CLAIM FORM
+
+Member name: Fatima Ahmed
+Member ID: M-329182
+Plan ID: HP-BRONZE-2026
+Date of birth: 1974-05-24
+Patient relationship to member: Self
+Address: 153 Oak Avenue, Portland, ME 04101
+
+Provider name: Greenfield Family Practice
+Total amount claimed: $910.00
+Dates of service: 2026-08-25 to 2026-09-11
+Itemized bill attached: Yes
+
+Member signature: Fatima Ahmed
+Date signed: 2026-09-20

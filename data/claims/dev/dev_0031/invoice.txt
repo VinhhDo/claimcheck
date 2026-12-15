@@ -1,0 +1,16 @@
+NORTHGATE HEALTH CENTER
+Itemized Statement
+
+Invoice number: NHC-2026-7690
+Patient: Omar Patel
+Date of birth: 07/04/1980
+
+Line  Date        Service                                        Amount
+1     2026-09-11  Physiotherapy session, 45 minutes              $120.00
+2     2026-09-12  Physiotherapy home visit                       $145.00
+3     2026-09-26  CT of the thorax, without contrast             $580.00
+4     2026-09-28  Telehealth visit by video, follow-up           $80.00
+
+Total charges: $925.00
+Paid by patient: $925.00
+Balance due: $0.00

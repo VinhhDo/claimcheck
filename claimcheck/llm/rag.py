@@ -15,7 +15,12 @@ from claimcheck.llm.chroma_store import (
     make_client,
     open_collection,
 )
+from claimcheck.evaluation.metrics import RECALL_AT
 from claimcheck.llm.rulebook import Clause, clauses_by_id, load_rulebook
+
+# Always retrieve at least this many for retrieval.jsonl and rag/rag_top2 slicing.
+# Docs: at least 5; recall is measured at 1, 2, 3 and 5.
+RETRIEVAL_POOL_K = max(RECALL_AT)
 
 
 @dataclass(frozen=True)
@@ -24,7 +29,6 @@ class RetrievedClause:
     title: str
     text: str
     category: str
-    outcome: str
     rank: int
     distance: float | None = None
 
@@ -34,7 +38,6 @@ class RetrievedClause:
             "title": self.title,
             "text": self.text,
             "category": self.category,
-            "outcome": self.outcome,
             "rank": self.rank,
         }
 
@@ -96,7 +99,7 @@ class RulebookRAG:
         )
         return cls(clauses, collection)
 
-    def retrieve(self, query: str, *, k: int = 5) -> list[RetrievedClause]:
+    def retrieve(self, query: str, *, k: int = RETRIEVAL_POOL_K) -> list[RetrievedClause]:
         """Return top-k clauses for a service description / query string."""
         if not query.strip():
             return []
@@ -116,12 +119,26 @@ class RulebookRAG:
                     title=clause.title,
                     text=clause.text,
                     category=clause.category,
-                    outcome=clause.outcome,
                     rank=rank,
                     distance=distance,
                 )
             )
         return retrieved
+
+    def ranked_for_judge(
+        self,
+        query: str,
+        *,
+        judge_k: int,
+        pool_k: int = RETRIEVAL_POOL_K,
+    ) -> tuple[list[RetrievedClause], list[RetrievedClause]]:
+        """Retrieve once (pool_k), then slice the same ranking for the judge.
+
+        Returns (pool, judge_slice) where pool has at least min(pool_k, n)
+        clauses in rank order and judge_slice is pool[:judge_k].
+        """
+        pool = self.retrieve(query, k=max(pool_k, judge_k))
+        return pool, pool[:judge_k]
 
     def all_clauses(self) -> list[RetrievedClause]:
         """Full-rulebook mode: every clause, stable id order."""
@@ -132,7 +149,6 @@ class RulebookRAG:
                 title=c.title,
                 text=c.text,
                 category=c.category,
-                outcome=c.outcome,
                 rank=i,
             )
             for i, c in enumerate(ordered, start=1)
@@ -148,3 +164,23 @@ def default_rag(*, rebuild: bool = False) -> RulebookRAG:
     if _DEFAULT is None or rebuild:
         _DEFAULT = RulebookRAG.from_rulebook(in_memory=True)
     return _DEFAULT
+
+
+def judge_k_for_config(config_value: str) -> int | None:
+    """Return how many retrieved clauses the judge sees, or None for full book.
+
+    Matches CLAUSES_GIVEN in claimcheck.evaluation.metrics / pipeline_output_files.md:
+    rag -> 5, rag_top2 -> 2, same ranked list.
+    """
+    from claimcheck.evaluation.metrics import CLAUSES_GIVEN
+    from claimcheck.schemas import Config
+
+    try:
+        config = Config(config_value)
+    except ValueError:
+        return None
+    if config in CLAUSES_GIVEN:
+        return CLAUSES_GIVEN[config]
+    if config == Config.FULL_RULEBOOK:
+        return None
+    return None

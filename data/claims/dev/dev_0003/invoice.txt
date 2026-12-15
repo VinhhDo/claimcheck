@@ -1,0 +1,18 @@
+GREENFIELD FAMILY PRACTICE
+Itemized Statement
+
+Invoice number: GFP-2026-2460
+Patient: Maria Chen
+Date of birth: 06/28/1984
+
+Line  Date        Service                                        Amount
+1     2026-07-23  Office visit, follow-up                        $110.00
+2     2026-07-24  Physiotherapy session, therapeutic exercise    $130.00
+3     2026-08-01  Custom-made knee brace, prescribed             $350.00
+4     2026-08-01  Cardiology office visit, physician referral    $180.00
+5     2026-08-04  Brace fitting and adjustment                   $60.00
+6     2026-08-08  CT of the thorax, without contrast             $670.00
+
+Total charges: $1,500.00
+Paid by patient: $1,500.00
+Balance due: $0.00

@@ -1,0 +1,16 @@
+MEMBER REIMBURSEMENT CLAIM FORM
+
+Plan ID:
+Member ID: M-439040
+Member name: Lucas Larsen
+Date of birth: 1979-09-27
+Patient relationship to member: Self
+Address: 12 Oak Avenue, Providence, RI 02903
+
+Provider name: Lakeside Clinic
+Dates of service: 2026-10-02 to 2026-10-19
+Total amount claimed: $465.00
+Itemized bill attached: Yes
+
+Member signature: Lucas Larsen
+Date signed: 2026-10-21

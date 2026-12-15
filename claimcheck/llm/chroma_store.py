@@ -57,7 +57,6 @@ def build_collection(
             {
                 "clause_id": c.clause_id,
                 "category": c.category,
-                "outcome": c.outcome,
                 "title": c.title,
                 "plan_id": c.plan_id,
             }

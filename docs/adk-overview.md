@@ -179,17 +179,24 @@ valid coverage citation never clears a failed amount check.
 
 ## Rulebook RAG
 
-Synthetic clauses live in [`data/rulebook/gold_2026.txt`](../data/rulebook/gold_2026.txt).
+Synthetic clauses live in [`data/rulebook/gold_2026.txt`](../data/rulebook/gold_2026.txt)
+(55 clauses; headers are `### C-001 | <family>` with no outcome field).
 Parse with [`claimcheck/llm/rulebook.py`](../claimcheck/llm/rulebook.py), index with
 [`claimcheck/llm/chroma_store.py`](../claimcheck/llm/chroma_store.py), retrieve with
-[`claimcheck/llm/rag.py`](../claimcheck/llm/rag.py). Rebuild the on-disk index:
+[`claimcheck/llm/rag.py`](../claimcheck/llm/rag.py). The six reading rules in the
+file's `#` header go into the judge / ADK instruction via
+`reading_rules_prompt_block` — never load `data/answer_key/`.
+
+Rebuild the on-disk index after editing the rulebook:
 
 ```
 python -m scripts.build_rulebook_index
 ```
 
-`get_policy_context` already calls this RAG (or returns all clauses in
-`full_rulebook` mode). `compare_invoice_amounts` is still a stub.
+`get_policy_context` retrieves a ranked pool of at least 5 clauses once, then
+slices: `rag` → top 5, `rag_top2` → top 2, `full_rulebook` → all clauses.
+`compare_invoice_amounts` is still a stub. Result file shapes:
+[`docs/pipeline_output_files.md`](pipeline_output_files.md).
 
 ## Still out of scope / unfinished
 

@@ -1,0 +1,17 @@
+GREENFIELD FAMILY PRACTICE
+Itemized Statement
+
+Invoice number: GFP-2026-6968
+Patient: Priya Moreau
+Date of birth: 08/21/1963
+
+Line  Date        Service                                        Amount
+1     2026-10-03  Physiotherapy initial assessment               $145.00
+2     2026-10-12  Elbow crutches, two                            $75.00
+3     2026-10-13  Office visit to go over laboratory findings    $90.00
+4     2026-10-14  Pair of forearm crutches                       $85.00
+5     2026-10-15  Urinalysis                                     $20.00
+
+Total charges: $415.00
+Paid by patient: $415.00
+Balance due: $0.00

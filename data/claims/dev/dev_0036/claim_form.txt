@@ -1,0 +1,16 @@
+MEMBER REIMBURSEMENT CLAIM FORM
+
+Plan ID:                         HP-GOLD-2026
+Member ID:                       M-623622
+Member name:                     Mei Patel
+Date of birth:                   2003-04-11
+Patient relationship to member:  Self
+Address:                         54 Maple Road, Worcester, MA 01608
+
+Provider name:                   Riverside Medical Group
+Dates of service:                2026-05-15 to 2026-05-23
+Total amount claimed:            $1,100.00
+Itemized bill attached:          Yes
+
+Member signature:                Mei Patel
+Date signed:                     2026-05-30

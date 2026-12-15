@@ -3,8 +3,11 @@
 Source of truth: data/rulebook/gold_2026.txt
 
 Clause header format:
-    ### <clause_id> | <category> | <outcome>
+    ### <clause_id> | <family>
 followed by one or more body lines until the next header or EOF.
+
+Headers carry no verdict. Reading rules live in the ``#`` comment block above
+the first clause and are extracted separately for the judge prompt.
 """
 
 from __future__ import annotations
@@ -18,15 +21,16 @@ DEFAULT_RULEBOOK = (
 )
 
 HEADER_RE = re.compile(
-    r"^###\s+(?P<clause_id>C-\d+)\s*\|\s*(?P<category>[^|]+)\s*\|\s*(?P<outcome>\w+)\s*$"
+    r"^###\s+(?P<clause_id>C-\d+)\s*\|\s*(?P<category>.+?)\s*$"
 )
+
+READING_RULE_RE = re.compile(r"^#\s*(\d+)\.\s+(.*)$")
 
 
 @dataclass(frozen=True)
 class Clause:
     clause_id: str
-    category: str
-    outcome: str  # covered | excluded | conditional | limit
+    category: str  # family / section name from the header
     title: str
     text: str
     plan_id: str = "HP-GOLD-2026"
@@ -49,13 +53,12 @@ def parse_rulebook_text(raw: str, *, plan_id: str = "HP-GOLD-2026") -> list[Clau
         text = " ".join(line.strip() for line in body if line.strip())
         if not text:
             raise ValueError(f"clause {current['clause_id']} has an empty body")
-        title = f"{current['category']} ({current['outcome']})"
+        category = current["category"].strip()
         clauses.append(
             Clause(
                 clause_id=current["clause_id"],
-                category=current["category"].strip(),
-                outcome=current["outcome"].strip().lower(),
-                title=title,
+                category=category,
+                title=category,
                 text=text,
                 plan_id=plan_id,
             )
@@ -78,10 +81,56 @@ def parse_rulebook_text(raw: str, *, plan_id: str = "HP-GOLD-2026") -> list[Clau
     return clauses
 
 
+def parse_reading_rules(raw: str) -> list[str]:
+    """Extract the six numbered reading rules from the ``#`` header block.
+
+    Continues a rule onto following ``#`` comment lines that are not a new
+    numbered item until the first clause header.
+    """
+    rules: dict[int, list[str]] = {}
+    current: int | None = None
+
+    for line in raw.splitlines():
+        if HEADER_RE.match(line.strip()):
+            break
+        if not line.startswith("#"):
+            continue
+        numbered = READING_RULE_RE.match(line)
+        if numbered:
+            current = int(numbered.group(1))
+            rules[current] = [numbered.group(2).strip()]
+            continue
+        if current is None:
+            continue
+        # Continuation of the previous numbered rule (drop leading "# ").
+        cont = line.lstrip("#").strip()
+        if cont:
+            rules[current].append(cont)
+
+    if not rules:
+        raise ValueError("rulebook header contained no numbered reading rules")
+    return [
+        f"{n}. {' '.join(parts)}"
+        for n, parts in sorted(rules.items())
+    ]
+
+
 def load_rulebook(path: str | Path | None = None) -> list[Clause]:
     """Load and parse the rulebook file from disk."""
     path = Path(path) if path else DEFAULT_RULEBOOK
     return parse_rulebook_text(path.read_text(encoding="utf-8"))
+
+
+def load_reading_rules(path: str | Path | None = None) -> list[str]:
+    """Load the six reading rules from the rulebook header (not answer_key)."""
+    path = Path(path) if path else DEFAULT_RULEBOOK
+    return parse_reading_rules(path.read_text(encoding="utf-8"))
+
+
+def reading_rules_prompt_block(path: str | Path | None = None) -> str:
+    """Plain-text block of reading rules for the judge / agent instruction."""
+    rules = load_reading_rules(path)
+    return "Reading rules (part of the rulebook):\n" + "\n".join(rules)
 
 
 def clauses_by_id(clauses: list[Clause]) -> dict[str, Clause]:

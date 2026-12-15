@@ -1,0 +1,16 @@
+MEMBER REIMBURSEMENT CLAIM FORM
+
+Plan ID: HP-GOLD-2026
+Member ID: M-474871
+Member name: Maria Chen
+Date of birth: 1984-06-28
+Patient relationship to member: Self
+Address: 179 Oak Avenue, Providence, RI 02903
+
+Provider name: Greenfield Family Practice
+Dates of service: 2026-07-23 to 2026-08-08
+Total amount claimed: $1,500.00
+Itemized bill attached: Yes
+
+Member signature: Maria Chen
+Date signed: 2026-08-14

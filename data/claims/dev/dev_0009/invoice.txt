@@ -1,0 +1,18 @@
+HILLCREST CARE CLINIC
+Itemized Statement
+
+Invoice number: HCC-2026-5530
+Patient: Brian Larsen
+Date of birth: 11/08/1989
+
+Line  Date        Service                                        Amount
+1     2026-09-18  MRI scan, right knee joint, without contrast   745.00 USD
+2     2026-09-30  Urinalysis                                     35.00 USD
+3     2026-10-01  Knee brace renewal, earlier one broken         110.00 USD
+4     2026-10-04  Gauze pads, sterile, 10 pack                   30.00 USD
+5     2026-10-04  Urinalysis                                     30.00 USD
+6     2026-10-05  Physiotherapy: guided recovery exercises       105.00 USD
+
+Total charges: 1055.00 USD
+Paid by patient: 1055.00 USD
+Balance due: 0.00 USD

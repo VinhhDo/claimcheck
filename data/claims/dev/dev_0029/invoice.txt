@@ -1,0 +1,15 @@
+RIVERSIDE MEDICAL GROUP
+Itemized Statement
+
+Invoice number: RMG-2026-8920
+Patient: Michael Chen
+Date of birth: 09/13/1967
+
+Line  Date        Service                                        Amount
+1     2026-04-12  Ankle brace with stiff side stays              $240.00
+2     2026-04-15  Blood sample analysis, full cell count         $45.00
+3     2026-04-23  Physiotherapy at the home, housebound patient  $180.00
+
+Total charges: $465.00
+Paid by patient: $465.00
+Balance due: $0.00

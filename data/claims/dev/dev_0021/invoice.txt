@@ -1,0 +1,18 @@
+RIVERSIDE MEDICAL GROUP
+Itemized Statement
+
+Invoice number: RMG-2026-4763
+Patient: David Nguyen
+Date of birth: 11/06/1991
+
+Line  Date        Service                                        Amount
+1     2026-01-19  MRI scan of the lower back, without contrast   $770.00
+2     2026-01-21  Blood test, complete blood count               $60.00
+3     2026-01-27  Throat swab culture                            $50.00
+4     2026-01-28  Sterile wound dressings, pack of 10            $15.00
+5     2026-02-01  CT scan of chest, without contrast             $615.00
+6     2026-02-02  Video call with doctor, recheck                $105.00
+
+Total charges: $1,615.00
+Paid by patient: $1,615.00
+Balance due: $0.00

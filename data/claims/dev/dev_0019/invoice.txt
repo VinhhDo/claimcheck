@@ -1,0 +1,15 @@
+HILLCREST CARE CLINIC
+Itemized Statement
+
+Invoice number: HCC-2026-7956
+Patient: Omar Bennett
+Date of birth: 02/21/1980
+
+Line  Date        Service                                        Amount
+1     2026-12-17  Office visit, review of test results           $145.00
+2     2026-12-21  Brace fitting and adjustment                   $55.00
+3     2027-01-04  Prescription: ibuprofen 600 mg, 30 tablets     $35.00
+
+Total charges: $235.00
+Paid by patient: $235.00
+Balance due: $0.00

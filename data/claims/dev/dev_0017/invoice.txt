@@ -1,0 +1,18 @@
+GREENFIELD FAMILY PRACTICE
+Itemized Statement
+
+Invoice number: GFP-2026-5595
+Patient: Omar Patel
+Date of birth: 06/26/1955
+
+Line  Date        Service                                        Amount
+1     2026-10-01  Office visit, evaluation of lower back pain    150.00 USD
+2     2026-10-02  Physiotherapy session, electrotherapy          100.00 USD
+3     2026-10-03  MRI of right knee, without contrast            550.00 USD
+4     2026-10-10  Rigid ankle brace                              260.00 USD
+5     2026-10-13  Telephone consultation with physician          70.00 USD
+6     2026-10-18  Rigid ankle brace                              280.00 USD
+
+Total charges: 1,410.00 USD
+Paid by patient: 1,410.00 USD
+Balance due: 0.00 USD
