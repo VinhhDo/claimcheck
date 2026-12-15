@@ -5,7 +5,8 @@ from claimcheck.checks.parsers import (
     parse_amount,
     parse_date,
     normalize_text,
-    parse_limit
+    parse_limit,
+    parse_session_limit
 )
 
 def test_amount_currency():
@@ -115,3 +116,22 @@ def test_limit_blank():
 
 def test_limit_missing():
     assert parse_limit(None) is None
+
+def test_session_limit():
+    assert parse_session_limit(
+        "up to 20 sessions per calendar year"
+    ) == 20
+
+
+def test_session_limit_unlimited():
+    assert parse_session_limit("no annual limit") is None
+
+
+def test_session_limit_money():
+    assert parse_session_limit(
+        "up to $500 per calendar year"
+    ) is None
+
+
+def test_session_limit_missing():
+    assert parse_session_limit(None) is None

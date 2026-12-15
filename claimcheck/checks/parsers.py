@@ -72,3 +72,20 @@ def parse_limit(value: str | None) -> Decimal | None:
         return parse_amount(match.group(1))
 
     return None
+
+def parse_session_limit(value: str | None) -> int | None:
+    """Extract the annual session limit from a plan."""
+
+    text = normalize_text(value)
+
+    if not text:
+        return None
+
+    pattern = r"up to (\d+) sessions? per calendar year"
+
+    match = re.fullmatch(pattern, text)
+
+    if match:
+        return int(match.group(1))
+
+    return None
