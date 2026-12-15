@@ -784,6 +784,25 @@ def show_rate(value: dict) -> str:
     return f"{value['count']}/{value['total']} ({value['rate']:.1%}, 95% CI {low:.1%} to {high:.1%})"
 
 
+def show_share(value: dict, interval: bool = False) -> str:
+    """A rate as a cell of the report tables: "90.0% (72/80)".
+
+    With interval=True the 95% interval follows in percent: "90.0% (72/80) [81.5, 94.8]".
+    """
+    if value["rate"] is None:
+        return "n/a (0 cases)"
+    cell = f"{value['rate']:.1%} ({value['count']}/{value['total']})"
+    if interval:
+        low, high = value["ci95"]
+        cell += f" [{low * 100:.1f}, {high * 100:.1f}]"
+    return cell
+
+
+def show_count(value: dict) -> str:
+    """A rate as a count only, for a small group: "5/5"."""
+    return f"{value['count']}/{value['total']}"
+
+
 def _table(header: list[str], rows: list[list]) -> list[str]:
     lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
     lines += ["| " + " | ".join(str(cell) for cell in row) + " |" for row in rows]
@@ -965,3 +984,129 @@ def render_markdown(report: dict) -> str:
                 notes.append(f"- {where}: {reason}.")
     lines += notes or ["Nothing: every metric could be measured."]
     return "\n".join(lines) + "\n"
+
+
+# ---------------------------------------------------------------- the three tables of the written report
+
+
+def _at(*path: str):
+    """A function that reads the value at a path of keys inside a config's report.
+
+    When a part on the way is not available, that part is returned instead.
+    """
+
+    def find(value):
+        for key in path:
+            if "available" in value:
+                break
+            value = value[key]
+        return value
+
+    return find
+
+
+def _cost_per_claim(config: dict):
+    """The mean cost of a claim in dollars, or the "not available" that says why there is none."""
+    section = config["cost_latency"]
+    if "available" in section:
+        return section
+    return section.get("cost_usd_per_claim_mean", section["cost_usd"])  # cost_usd is not available without prices
+
+
+def render_report_tables(report: dict) -> str:
+    """The three main result tables of the written report, ready to copy.
+
+    report is what scripts/compute_metrics.py writes to metrics.json. Every
+    cell shows a number that is already in it; nothing is computed here.
+    A setup without a result file shows "not run". A value that could not be
+    measured shows "n/a", and its reason is listed once under the table.
+    """
+    configs = report["configs"]
+    names = list(configs)
+    pipeline = [name for name in names if name != Config.BASELINE.value]  # the setups with a coverage judge
+    notes: list[str] = []  # the reasons under the table that is being made
+
+    def cell(name: str, find, show) -> str:
+        """One cell: find(config report) gives the value of setup name, show() makes it a text."""
+        config = configs[name]
+        value = config if "available" in config else find(config)
+        if isinstance(value, dict) and "available" in value:
+            note = f"- {name}: {value['reason']}."
+            if note not in notes:
+                notes.append(note)
+            return "not run" if "available" in config else "n/a"
+        return show(value)
+
+    def row(label: str, setups: list[str], find, show=show_share) -> list:
+        return [label] + [cell(name, find, show) for name in setups]
+
+    def table(header: list[str], rows: list[list]) -> list[str]:
+        """The table, then the reasons collected while its cells were made."""
+        lines = _table(header, rows)
+        if notes:
+            lines += ["Not run or not available:", "", *notes, ""]
+            notes.clear()
+        return lines
+
+    def with_interval(value: dict) -> str:
+        return show_share(value, interval=True)
+
+    lines = [
+        f"# ClaimCheck report tables: {report['split']} split",
+        "",
+        "Made by scripts/compute_metrics.py from the numbers of metrics.json. Do not edit by hand; run the script again instead.",
+        "",
+        "## Table 1: claims and findings, all four setups",
+        "",
+        "Rates are shown as rate (count/total). The first three rows also show the 95% Wilson interval in percent, in square brackets.",
+        "",
+    ]
+    lines += table(["", *names], [
+        row("Label accuracy", names, _at("claim_level", "label_accuracy"), with_interval),
+        row("False clearance", names, _at("claim_level", "false_clearance"), with_interval),
+        row("Unnecessary review", names, _at("claim_level", "unnecessary_review"), with_interval),
+        row("Fault recall", names, _at("finding_level", "recall")),
+        row("Fault precision", names, _at("finding_level", "precision")),
+        row("Findings backed by evidence", names, _at("evidence", "backed")),
+        row("Cost per claim (USD)", names, _cost_per_claim, "{:.4f}".format),
+        row("Seconds per claim (median)", names, _at("cost_latency", "latency_s_per_claim_median"), "{:.1f}".format),
+    ])
+
+    lines += [
+        "## Table 2: coverage judgments per invoice line, the three pipeline setups",
+        "",
+        "The row for all lines includes the ambiguous lines; the rows for plain and reworded lines do not.",
+        "",
+    ]
+    header = [f"{name} ({CLAUSES_GIVEN[Config(name)]} clauses)" if Config(name) in CLAUSES_GIVEN else name for name in pipeline]
+    rows = [
+        row("Lines with the right answer, all lines", pipeline, _at("judgments", "right", "all")),
+        row("Lines with the right answer, plain", pipeline, _at("judgments", "right", "plain")),
+        row("Lines with the right answer, reworded", pipeline, _at("judgments", "right", "reworded")),
+        row("Citation validity (decided judgments)", pipeline, _at("citations", "validity")),
+        row("Citation correctness, plain", pipeline, _at("citations", "correctness", "plain")),
+        row("Citation correctness, reworded", pipeline, _at("citations", "correctness", "reworded")),
+        row("Ordinary lines answered UNCLEAR by mistake, plain", pipeline, _at("abstention", "ordinary_lines_unclear", "plain")),
+        row("Ordinary lines answered UNCLEAR by mistake, reworded", pipeline, _at("abstention", "ordinary_lines_unclear", "reworded")),
+        row("Ambiguous lines answered UNCLEAR", pipeline, _at("abstention", "ambiguous_lines_unclear"), show_count),
+    ]
+    lines += table(["", *header], rows)
+    for name in pipeline:
+        missing = _at("citations", "lines_without_judgment")(configs[name])
+        if isinstance(missing, int) and missing:
+            lines += [f"{name}: {missing} lines have no judgment. Each counts as a wrong answer in the first three rows.", ""]
+
+    rag = Config.RAG.value
+    lines += [
+        "## Table 3: retrieval recall",
+        "",
+        f"The numbers of the {rag} setup. Both rag setups use the same ranked list of retrieval.jsonl, so their recall at every k is the same.",
+        "",
+    ]
+    given_to = {clauses: config.value for config, clauses in CLAUSES_GIVEN.items()}
+    header = [f"k = {k} (given to {given_to[k]})" if k in given_to else f"k = {k}" for k in RECALL_AT]
+    lines += table(["", *header], [
+        [label] + [cell(rag, _at("retrieval", "at", str(k), group), show_share) for k in RECALL_AT]
+        for label, group in (("All lines", "all"), ("Plain lines", "plain"), ("Reworded lines", "reworded"))
+    ])
+    return "\n".join(lines)

@@ -17,8 +17,9 @@ Reads, from results/<split>/ (docs/pipeline_output_files.md has every field):
     llm_calls.jsonl    one row per LLM call, for cost and latency (optional)
 
 Writes, into results/<split>/:
-    metrics.json   every number
-    metrics.md     the main tables for the report, the configs side by side
+    metrics.json       every number
+    metrics.md         the main tables, the configs side by side
+    report_tables.md   the three result tables of the written report, ready to copy
 
 A file that is missing makes its metrics "not available"; nothing is guessed.
 The prices are dollars per million tokens; without them only tokens are reported.
@@ -35,6 +36,7 @@ from claimcheck.evaluation.metrics import (
     evaluated_claims,
     not_available,
     render_markdown,
+    render_report_tables,
 )
 from claimcheck.io import load_answers, load_claim
 from claimcheck.schemas import ClaimResult, Config, ExtractedClaim
@@ -80,13 +82,15 @@ def build_report(
     return {"split": split, "configs": configs, "extraction": extraction}
 
 
-def write_report(report: dict, results_dir: Path) -> tuple[Path, Path]:
-    """Write metrics.json and metrics.md. Returns both paths."""
+def write_report(report: dict, results_dir: Path) -> tuple[Path, Path, Path]:
+    """Write metrics.json, metrics.md and report_tables.md. Returns the three paths."""
     json_path = results_dir / "metrics.json"
     markdown_path = results_dir / "metrics.md"
+    tables_path = results_dir / "report_tables.md"
     json_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     markdown_path.write_text(render_markdown(report), encoding="utf-8")
-    return json_path, markdown_path
+    tables_path.write_text(render_report_tables(report), encoding="utf-8")
+    return json_path, markdown_path, tables_path
 
 
 def main() -> None:

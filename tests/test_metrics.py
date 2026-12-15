@@ -17,6 +17,9 @@ from claimcheck.evaluation.metrics import (
     expected_answers,
     line_numbers,
     render_markdown,
+    render_report_tables,
+    show_count,
+    show_share,
     value_matches,
     wilson_interval,
 )
@@ -752,7 +755,7 @@ def test_the_script_writes_json_and_markdown(tmp_path):
     # baseline.jsonl, retrieval.jsonl and llm_calls.jsonl are missing on purpose
 
     report = build_report("dev", DEV, tmp_path)
-    json_path, markdown_path = write_report(report, tmp_path)
+    json_path, markdown_path, tables_path = write_report(report, tmp_path)
     saved = json.loads(json_path.read_text(encoding="utf-8"))
     markdown = markdown_path.read_text(encoding="utf-8")
 
@@ -774,6 +777,12 @@ def test_the_script_writes_json_and_markdown(tmp_path):
     assert "- rag, retrieval: retrieval.jsonl not found." in markdown
     assert render_markdown(saved) == markdown  # the tables can be made again from metrics.json alone
 
+    tables = tables_path.read_text(encoding="utf-8")
+    assert tables_path.name == "report_tables.md"
+    assert "| Label accuracy | not run | " in tables
+    assert f"| 100.0% ({n}/{n}) [" in tables
+    assert render_report_tables(saved) == tables
+
 
 def test_the_script_reads_both_rag_runs_and_one_retrieval_file(tmp_path):
     write_jsonl(tmp_path / "rag.jsonl", all_results(perfect_result))
@@ -788,7 +797,7 @@ def test_the_script_reads_both_rag_runs_and_one_retrieval_file(tmp_path):
     (tmp_path / "llm_calls.jsonl").write_text("\n".join(json.dumps(row) for row in calls) + "\n", encoding="utf-8")
 
     report = build_report("dev", DEV, tmp_path)
-    json_path, markdown_path = write_report(report, tmp_path)
+    json_path, markdown_path, tables_path = write_report(report, tmp_path)
     saved = json.loads(json_path.read_text(encoding="utf-8"))
     markdown = markdown_path.read_text(encoding="utf-8")
     rag, top2 = saved["configs"]["rag"], saved["configs"]["rag_top2"]
@@ -808,3 +817,246 @@ def test_the_script_reads_both_rag_runs_and_one_retrieval_file(tmp_path):
     assert "| Recall at 2, reworded | not run | not run | " in markdown
     assert "| Lines with the right answer, plain | not run | not run | " in markdown
     assert render_markdown(saved) == markdown
+    assert render_report_tables(saved) == tables_path.read_text(encoding="utf-8")
+
+
+# ---------------------------------------------------------------- point 10: the tables of the written report
+
+SETUPS = ("baseline", "full_rulebook", "rag", "rag_top2")
+NOT_RUN = {"available": False, "reason": "the result file was not found"}
+
+
+def numbered_report() -> dict:
+    """A report in the shape of metrics.json in which every number is different.
+
+    The numbers mean nothing. Each rate has its own count and total, so a
+    cell that shows the field of another row or column cannot pass.
+    """
+    numbers = iter(range(1, 1000))
+
+    def share() -> dict:
+        n = next(numbers)
+        share_of = round(n / (n + 200), 4)
+        return {"count": n, "total": n + 200, "rate": share_of, "ci95": [round(share_of / 2, 4), round(share_of + 0.3, 4)]}
+
+    def groups() -> dict:
+        return {"all": share(), "plain": share(), "reworded": share()}
+
+    def setup() -> dict:
+        return {
+            "claim_level": {"label_accuracy": share(), "false_clearance": share(), "unnecessary_review": share()},
+            "finding_level": {"recall": share(), "precision": share()},
+            "evidence": {"backed": share()},
+            "judgments": {"right": groups()},
+            "citations": {"validity": share(), "correctness": groups(), "lines_without_judgment": 0},
+            "abstention": {"ambiguous_lines_unclear": share(), "ordinary_lines_unclear": groups()},
+            "retrieval": {"at": {k: groups() for k in ("1", "2", "3", "5")}},
+            "cost_latency": {
+                "cost_usd": next(numbers),
+                "cost_usd_per_claim_mean": next(numbers) / 10000,
+                "latency_s_per_claim_mean": next(numbers) / 10,
+                "latency_s_per_claim_median": next(numbers) / 10,
+            },
+        }
+
+    return {"split": "dev", "configs": {name: setup() for name in SETUPS}}
+
+
+def read_tables(markdown: str) -> dict[int, dict[tuple[str, str], str]]:
+    """Table number -> {(row label, column header): cell}, read back from the markdown."""
+    tables, header = {}, None
+    for line in markdown.splitlines():
+        if line.startswith("## Table "):
+            number, header = int(line.split()[2].rstrip(":")), None
+            tables[number] = {}
+        elif line.startswith("|") and not line.startswith("|---"):
+            cells = [cell.strip() for cell in line.strip("|").split("|")]
+            if header is None:
+                header = cells
+            else:
+                tables[number].update({(cells[0], column): cell for column, cell in zip(header[1:], cells[1:])})
+    return tables
+
+
+def as_share(value: dict) -> str:
+    return f"{value['rate'] * 100:.1f}% ({value['count']}/{value['total']})"
+
+
+def as_share_with_interval(value: dict) -> str:
+    return as_share(value) + f" [{value['ci95'][0] * 100:.1f}, {value['ci95'][1] * 100:.1f}]"
+
+
+def as_count(value: dict) -> str:
+    return f"{value['count']}/{value['total']}"
+
+
+# Row label -> (where the field is inside a setup of metrics.json, how the cell shows it).
+TABLE_1_ROWS = {
+    "Label accuracy": (("claim_level", "label_accuracy"), as_share_with_interval),
+    "False clearance": (("claim_level", "false_clearance"), as_share_with_interval),
+    "Unnecessary review": (("claim_level", "unnecessary_review"), as_share_with_interval),
+    "Fault recall": (("finding_level", "recall"), as_share),
+    "Fault precision": (("finding_level", "precision"), as_share),
+    "Findings backed by evidence": (("evidence", "backed"), as_share),
+    "Cost per claim (USD)": (("cost_latency", "cost_usd_per_claim_mean"), "{:.4f}".format),
+    "Seconds per claim (median)": (("cost_latency", "latency_s_per_claim_median"), "{:.1f}".format),
+}
+TABLE_2_ROWS = {
+    "Lines with the right answer, all lines": (("judgments", "right", "all"), as_share),
+    "Lines with the right answer, plain": (("judgments", "right", "plain"), as_share),
+    "Lines with the right answer, reworded": (("judgments", "right", "reworded"), as_share),
+    "Citation validity (decided judgments)": (("citations", "validity"), as_share),
+    "Citation correctness, plain": (("citations", "correctness", "plain"), as_share),
+    "Citation correctness, reworded": (("citations", "correctness", "reworded"), as_share),
+    "Ordinary lines answered UNCLEAR by mistake, plain": (("abstention", "ordinary_lines_unclear", "plain"), as_share),
+    "Ordinary lines answered UNCLEAR by mistake, reworded": (("abstention", "ordinary_lines_unclear", "reworded"), as_share),
+    "Ambiguous lines answered UNCLEAR": (("abstention", "ambiguous_lines_unclear"), as_count),
+}
+TABLE_2_COLUMNS = {"full_rulebook": "full_rulebook", "rag": "rag (5 clauses)", "rag_top2": "rag_top2 (2 clauses)"}
+TABLE_3_ROWS = {"All lines": "all", "Plain lines": "plain", "Reworded lines": "reworded"}
+TABLE_3_COLUMNS = {"1": "k = 1", "2": "k = 2 (given to rag_top2)", "3": "k = 3", "5": "k = 5 (given to rag)"}
+
+
+def field(report: dict, setup: str, path: tuple):
+    value = report["configs"][setup]
+    for key in path:
+        value = value[key]
+    return value
+
+
+def test_the_cell_formats_of_the_report_tables():
+    value = {"count": 72, "total": 80, "rate": 0.9, "ci95": [0.8149, 0.9485]}  # the Wilson interval of 72/80, as metrics.json holds it
+    assert show_share(value) == "90.0% (72/80)"
+    assert show_share(value, interval=True) == "90.0% (72/80) [81.5, 94.8]"
+    assert show_count({"count": 5, "total": 5, "rate": 1.0, "ci95": [0.5655, 1.0]}) == "5/5"
+    assert show_share({"count": 0, "total": 0, "rate": None, "ci95": None}) == "n/a (0 cases)"
+
+
+def test_every_cell_of_the_report_tables_shows_its_own_field():
+    report = numbered_report()
+    tables = read_tables(render_report_tables(report))
+
+    expected_1 = {
+        (label, setup): show(field(report, setup, path))
+        for label, (path, show) in TABLE_1_ROWS.items()
+        for setup in SETUPS
+    }
+    expected_2 = {
+        (label, column): show(field(report, setup, path))
+        for label, (path, show) in TABLE_2_ROWS.items()
+        for setup, column in TABLE_2_COLUMNS.items()
+    }
+    expected_3 = {
+        (label, column): as_share(field(report, "rag", ("retrieval", "at", k, group)))
+        for label, group in TABLE_3_ROWS.items()
+        for k, column in TABLE_3_COLUMNS.items()
+    }
+    assert tables == {1: expected_1, 2: expected_2, 3: expected_3}
+
+    # the check is only worth something if no two cells of a table look the same
+    for expected in (expected_1, expected_2, expected_3):
+        assert len(set(expected.values())) == len(expected)
+
+
+def test_the_report_tables_keep_the_order_of_the_rows_and_columns():
+    lines = render_report_tables(numbered_report()).splitlines()
+    assert "|  | baseline | full_rulebook | rag | rag_top2 |" in lines
+    assert "|  | full_rulebook | rag (5 clauses) | rag_top2 (2 clauses) |" in lines
+    assert "|  | k = 1 | k = 2 (given to rag_top2) | k = 3 | k = 5 (given to rag) |" in lines
+    labels = [line.split("|")[1].strip() for line in lines if line.startswith("| ")]
+    labels = [label for label in labels if label]  # a header row has no label
+    assert labels == [*TABLE_1_ROWS, *TABLE_2_ROWS, *TABLE_3_ROWS]
+
+
+def test_the_report_tables_show_not_run_and_not_available():
+    report = numbered_report()
+    configs = report["configs"]
+    configs["baseline"] = NOT_RUN
+    configs["rag_top2"]["evidence"] = {"available": False, "reason": "this config reported no findings"}
+    configs["full_rulebook"]["judgments"] = {"available": False, "reason": "this config returned no coverage judgments"}
+    configs["rag"]["citations"]["correctness"]["plain"] = {"available": False, "reason": "the wording is unknown"}
+    configs["rag"]["claim_level"]["false_clearance"] = {"count": 0, "total": 0, "rate": None, "ci95": None}
+    configs["rag"]["retrieval"]["at"]["1"] = {"available": False, "reason": "fewer than 1 clause listed"}
+    configs["rag_top2"]["citations"]["lines_without_judgment"] = 7
+    markdown = render_report_tables(report)
+    tables = read_tables(markdown)
+
+    # a setup without a result file: "not run" in its whole column
+    assert {cell for (_, column), cell in tables[1].items() if column == "baseline"} == {"not run"}
+    # a value that could not be measured: "n/a" in that cell only
+    not_measured = {key for table in tables.values() for key, cell in table.items() if cell.startswith("n/a")}
+    assert not_measured == {
+        ("Findings backed by evidence", "rag_top2"),
+        ("False clearance", "rag"),
+        ("Lines with the right answer, all lines", "full_rulebook"),
+        ("Lines with the right answer, plain", "full_rulebook"),
+        ("Lines with the right answer, reworded", "full_rulebook"),
+        ("Citation correctness, plain", "rag (5 clauses)"),
+        ("All lines", "k = 1"),
+        ("Plain lines", "k = 1"),
+        ("Reworded lines", "k = 1"),
+    }
+    assert tables[1][("False clearance", "rag")] == "n/a (0 cases)"
+    # a missing value is never shown as 0, and every other cell still shows its own number
+    complete = read_tables(render_report_tables(numbered_report()))
+    for number, table in tables.items():
+        for key, cell in table.items():
+            if key in not_measured or key[1] == "baseline":
+                assert not cell[0].isdigit()
+            else:
+                assert cell == complete[number][key]
+
+    # each reason is listed once, under its table
+    for reason in (
+        "- baseline: the result file was not found.",
+        "- rag_top2: this config reported no findings.",
+        "- full_rulebook: this config returned no coverage judgments.",
+        "- rag: the wording is unknown.",
+        "- rag: fewer than 1 clause listed.",
+    ):
+        assert markdown.count(reason) == 1
+    assert "rag_top2: 7 lines have no judgment." in markdown
+
+    # Table 3 has the numbers of rag: without rag there are none, whatever rag_top2 holds
+    configs["rag"] = NOT_RUN
+    assert set(read_tables(render_report_tables(report))[3].values()) == {"not run"}
+
+    # nothing is listed under a table in which every cell has a value
+    assert "not available" not in render_report_tables(numbered_report())
+
+
+def test_the_cost_row_of_the_report_tables_with_and_without_prices():
+    answers = {"hand_1": hand_truth(), "hand_2": hand_truth("hand_2")}
+    results = [hand_result(), hand_result(claim_id="hand_2")]
+    calls = [
+        {"claim_id": claim_id, "config": config, "stage": "x", "input_tokens": tokens, "output_tokens": tokens // 10, "latency_s": seconds}
+        for claim_id, config, tokens, seconds in (
+            ("hand_1", "pipeline", 1000, 1.0),
+            ("hand_1", "rag", 500, 0.5),
+            ("hand_2", "pipeline", 1000, 2.0),
+            ("hand_2", "rag", 500, 0.5),
+            ("hand_1", "baseline", 3000, 4.0),
+        )
+    ]
+
+    def table_1(prices) -> tuple[dict, str]:
+        configs = {
+            config.value: compute_metrics(results, answers, config, calls=calls, prices=prices)
+            for config in (Config.BASELINE, Config.RAG)
+        }
+        markdown = render_report_tables({"split": "dev", "configs": {**configs, "full_rulebook": NOT_RUN, "rag_top2": NOT_RUN}})
+        return read_tables(markdown)[1], markdown
+
+    # rag: 3000 input and 300 output tokens for 2 claims; baseline: 3000 and 300 for 1 claim
+    table, markdown = table_1(prices=(100.0, 200.0))
+    assert table[("Cost per claim (USD)", "rag")] == "0.1800"
+    assert table[("Cost per claim (USD)", "baseline")] == "0.3600"
+    assert table[("Cost per claim (USD)", "full_rulebook")] == "not run"
+    assert "no token prices were given" not in markdown
+
+    table, markdown = table_1(prices=None)
+    assert table[("Cost per claim (USD)", "rag")] == "n/a"
+    assert table[("Cost per claim (USD)", "baseline")] == "n/a"
+    assert table[("Seconds per claim (median)", "rag")] == "2.0"  # the seconds do not need prices
+    assert table[("Seconds per claim (median)", "baseline")] == "4.0"
+    assert markdown.count("- rag: no token prices were given.") == 1
