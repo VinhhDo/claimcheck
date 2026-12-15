@@ -22,6 +22,22 @@ from claimcheck.checks.rules import (
     run_checks
 )
 
+from claimcheck.schemas import (
+    ClaimDocuments,
+    CoverageJudgment,
+    ClaimResult,
+    Config,
+    Label
+)
+
+from claimcheck.checks.quotes import verify_extraction
+
+from claimcheck.checks.citations import validate_coverage_judgments
+
+from claimcheck.checks.decision import (
+    coverage_findings,
+    decide_label
+)
 
 def make_field(value):
     """Create an extracted value for unit testing."""
@@ -521,3 +537,222 @@ def test_run_checks_missing_information(sample_claim):
 
     assert len(findings) == 1
     assert findings[0].fault_type == FaultType.MISSING_FIELD
+
+# Role 3 integration tests
+
+@pytest.fixture
+def sample_documents():
+    return ClaimDocuments(
+        claim_id="test_001",
+
+        claim_form="""
+        Plan ID: HP-GOLD-2026
+        Member ID: M-448213
+        Member name: Daniel Reyes
+        Date of birth: 1984-03-12
+        Provider: Riverside Medical Group
+        Service from: 2026-09-14
+        Service to: 2026-09-14
+        Total claimed: 1200.00
+        """,
+
+        invoice="""
+        Invoice number: INV-001
+        Patient: Daniel Reyes
+        Date of birth: 03/12/1984
+        1 2026-09-14 MRI of right knee 1200.00
+        Total charges: 1200.00
+        """,
+
+        plan_schedule="""
+        Plan ID: HP-GOLD-2026
+        Member ID: M-448213
+        Member name: Daniel Reyes
+        Coverage start: 2026-01-01
+        Coverage end: 2026-12-31
+        Imaging (MRI, CT): up to $2,000 per calendar year
+        """
+    )
+
+def simulate_claim_review(
+    claim,
+    documents,
+    category="COVERED",
+    clause_id="C-003"
+):
+    """Simulate the complete Role 3 validation workflow."""
+
+    # Stage 1: Verify extracted information
+    unverified_fields = verify_extraction(
+        claim,
+        documents
+    )
+
+    # Stage 2: Run business rules
+    errors = []
+
+    try:
+        findings = run_checks(claim)
+
+    except ValueError as error:
+        findings = []
+        errors.append(str(error))
+
+    # Stage 3: Simulate AI coverage judgment
+    judgments = [
+        CoverageJudgment(
+            line_no=1,
+            category=category,
+            clause_id=clause_id,
+            line_quote="MRI of right knee",
+            clause_quote="Medically necessary MRI",
+            citation_valid=False
+        )
+    ]
+
+    # Stage 4: Verify citations
+    judgments = validate_coverage_judgments(
+        judgments,
+        supplied_clauses={
+            1: ["C-003", "C-004"]
+        },
+        invoice_line_text={
+            1: "1 2026-09-14 MRI of right knee 1200.00"
+        },
+        clause_text={
+            "C-003": "Medically necessary MRI is covered.",
+            "C-004": "Routine screening requires authorization."
+        }
+    )
+
+    # Stage 5: Convert coverage judgments into findings
+    findings.extend(coverage_findings(judgments))
+
+    # Stage 6: Determine the final label
+    label = decide_label(
+        findings=findings,
+        judgments=judgments,
+        unverified_fields=unverified_fields,
+        errors=errors,
+        expected_line_nos=[
+            item.line_no for item in claim.invoice.line_items
+        ]
+    )
+
+    # Stage 7: Return structured results
+    return ClaimResult(
+        claim_id=claim.claim_id,
+        config=Config.RAG_TOP2,
+        label=label,
+        findings=findings,
+        judgments=judgments,
+        unverified_fields=unverified_fields,
+        errors=errors
+    )
+
+#Test 1 – Clean insurance claim
+def test_integration_clean_claim(
+    sample_claim,
+    sample_documents
+):
+    result = simulate_claim_review(
+        sample_claim,
+        sample_documents
+    )
+
+    assert result.label == Label.NO_ISSUES_DETECTED
+    assert result.findings == []
+    assert result.unverified_fields == []
+    assert result.errors == []
+    assert result.judgments[0].citation_valid is True
+
+#Test 2 - Financial discrepancy
+def test_integration_amount_mismatch(
+    sample_claim,
+    sample_documents
+):
+    sample_claim.claim_form.total_claimed = make_field("1500.00")
+
+    sample_documents.claim_form = (
+        sample_documents.claim_form.replace(
+            "1200.00", "1500.00"
+        )
+    )
+
+    result = simulate_claim_review(
+        sample_claim,
+        sample_documents
+    )
+
+    assert result.label == Label.NEEDS_REVIEW
+
+    assert any(
+        finding.fault_type == FaultType.INVOICE_FORM_MISMATCH
+        for finding in result.findings
+    )
+
+#Test 3 AI hallucination
+def test_integration_hallucination(
+    sample_claim,
+    sample_documents
+):
+    sample_claim.invoice.patient_name = make_field(
+        "Fake Patient"
+    )
+
+    result = simulate_claim_review(
+        sample_claim,
+        sample_documents
+    )
+
+    assert result.label == Label.NEEDS_REVIEW
+
+    assert "invoice.patient_name" in result.unverified_fields
+
+#Test 4 Citation
+def test_integration_invalid_citation(
+    sample_claim,
+    sample_documents
+):
+    result = simulate_claim_review(
+        sample_claim,
+        sample_documents,
+        clause_id="C-999"
+    )
+
+    assert result.label == Label.NEEDS_REVIEW
+    assert result.judgments[0].citation_valid is False
+
+#Test 5 Excluded service judgment
+def test_integration_excluded_service(
+    sample_claim,
+    sample_documents
+):
+    result = simulate_claim_review(
+        sample_claim,
+        sample_documents,
+        category="EXCLUDED"
+    )
+
+    assert result.label == Label.NEEDS_REVIEW
+
+    assert any(
+        finding.fault_type == FaultType.EXCLUDED_SERVICE
+        for finding in result.findings
+    )
+
+#Test 6 – Ambiguous insurance coverage
+def test_integration_unclear(
+    sample_claim,
+    sample_documents
+):
+    result = simulate_claim_review(
+        sample_claim,
+        sample_documents,
+        category="UNCLEAR",
+        clause_id=None
+    )
+
+    assert result.label == Label.NEEDS_REVIEW
+    assert result.judgments[0].citation_valid is False
+
