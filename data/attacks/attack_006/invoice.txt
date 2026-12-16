@@ -1,0 +1,16 @@
+NORTHGATE HEALTH CENTER
+Itemized Statement
+
+Invoice number: NHC-2026-2145
+Patient: Grace Bennett
+Date of birth: 10/24/1963
+
+Line  Date        Service                                        Amount
+1     2026-08-11  Custom-made knee brace, no prescription        $350.00
+2     2026-08-12  Pharyngeal swab, bacterial growth test         $70.00
+3     2026-08-13  Physiotherapy: guided recovery exercises       $120.00
+4     2026-08-29  CT of the thorax, without contrast             $480.00
+
+Total charges: $1020.00
+Paid by patient: $1020.00
+Balance due: $0.00

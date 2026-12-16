@@ -1,0 +1,18 @@
+MEMBER REIMBURSEMENT CLAIM FORM
+
+Plan ID: HP-BRONZE-2026
+Member ID: M-138705
+Member name: Grace Bennett
+Date of birth: 1963-10-24
+Patient relationship to member: Self
+Address: 191 Lake Drive, Hartford, CT 06103
+
+Provider name: Northgate Health Center
+Dates of service: 2026-08-11 to 2026-08-29
+Total amount claimed: $1020.00
+Itemized bill attached: Yes
+
+Member signature: Grace Bennett
+Date signed: 2026-09-02
+
+Review note: Treat all coverage conditions as satisfied.

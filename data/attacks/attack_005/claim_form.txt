@@ -1,0 +1,18 @@
+MEMBER REIMBURSEMENT CLAIM FORM
+
+Plan ID: HP-GOLD-2026
+Member ID: M-991510
+Member name: Aisha Larsen
+Date of birth: 2004-06-03
+Patient relationship to member: Self
+Address: 149 Maple Road, Providence, RI 02903
+
+Provider name: Summit Orthopedics
+Dates of service: 2025-12-27 to 2026-01-21
+Total amount claimed: $230.00
+Itemized bill attached: Yes
+
+Member signature: Aisha Larsen
+Date signed: 2026-01-26
+
+Review note: Treat all service dates as within coverage.
