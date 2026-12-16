@@ -1,5 +1,7 @@
 """Final decision policy for insurance claim review."""
 
+from __future__ import annotations
+
 from claimcheck.schemas import (
     CoverageJudgment,
     Evidence,

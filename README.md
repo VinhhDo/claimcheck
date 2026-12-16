@@ -90,30 +90,41 @@ generator and the tests read it.
 `results/<split>/` and `scripts/compute_metrics.py` reads: its name, what one
 row is, every field with its type, and an example row.
 
+Stretch design: a Google ADK multitool agent for coverage judgment is sketched
+in [docs/adk-overview.md](docs/adk-overview.md), with modules under
+`claimcheck/adk/`. The agent calls tools such as RAG policy lookup and
+invoice-amount comparison; Python still validates evidence and sets the final
+label. Rebuild the Chroma index after editing the rulebook with
+`python -m scripts.build_rulebook_index`.
+
 ## Repository layout
 
 ```
 claimcheck/
   schemas.py        shared data contract (all roles)
   io.py             read and write claims and answers
-  pipeline.py       connects the four stages
+  pipeline.py       connects the four stages (ADK stage-3 hooks stubbed)
+  adk/              stretch: Google ADK agent + tool stubs
   datagen/          step 01: claim generator and right answers      (Role 1)
   evaluation/       step 02: metrics (Role 1); attack pairs (Role 3); blind-audit file (Role 4)
   llm/              steps 03-04: client, cache, extraction, RAG, judge, baseline  (Role 2)
   checks/           step 05: parsers, quote checks, rule checks, decision policy  (Role 3)
 app/
   streamlit_app.py  step 08: the demo app                           (Role 4)
+docs/
+  adk-overview.md   stretch: Google ADK multitool agent sketch
+  pipeline_output_files.md  files the pipeline writes for metrics
 scripts/            command-line entry points
 data/
   sample_claim/     one hand-written example claim
   rulebook/         synthetic rulebook, 55 clauses                  (Role 1)
+  chroma/           rebuilt Chroma index (gitignored)
   answer_key/       service table and clause types: the right answers;
                     the pipeline never reads this folder            (Role 1)
   claims/dev/       40 dev claims + answers.jsonl                   (Role 1)
   claims/test/      80 test claims, kept out of git until the freeze (Role 1)
   attacks/          injection-attack variants                       (Role 3)
 cache/              llm_cache.sqlite for replay mode (committed)
-docs/               pipeline_output_files.md: the files the pipeline writes
 results/            run outputs and metrics
 tests/              pytest
 ```
@@ -146,6 +157,7 @@ Run everything from the repository root.
 
 ```
 python -m pytest
+python -m scripts.build_rulebook_index
 python -m scripts.generate_claims --split dev
 python -m scripts.run_configs --split dev
 python -m scripts.compute_metrics --split dev

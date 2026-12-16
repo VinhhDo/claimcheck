@@ -156,11 +156,13 @@ class CoverageJudgment(BaseModel):
     """One judgment per invoice line item."""
 
     line_no: int
-    category: str  # a coverage category from the rulebook, or UNCLEAR
-    clause_id: Optional[str] = None
-    line_quote: str  # verbatim from the invoice line
-    clause_quote: str  # verbatim from the cited clause
-    citation_valid: bool = False  # set by code: quotes exist and clause was in the context
+    # Exactly one of COVERED, EXCLUDED, CONDITION_NOT_MET, UNCLEAR
+    # (see docs/pipeline_output_files.md).
+    category: str
+    clause_id: Optional[str] = None  # null for UNCLEAR
+    line_quote: str  # verbatim from the invoice line; may be empty for UNCLEAR
+    clause_quote: str  # verbatim from the cited clause; may be empty for UNCLEAR
+    citation_valid: bool = False  # set by code, never by the LLM
 
 
 class ClaimResult(BaseModel):
